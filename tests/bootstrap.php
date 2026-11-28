@@ -7,10 +7,10 @@ spl_autoload_register(static function (string $class): void
     if ($class === 'OCA\\LocalBase\\Tests\\Support\\PhpTestRunner')
     {
         // Development tooling only; application runtime remains independent.
-        $runner = dirname(__DIR__, 2) . '/localbase/tests/Support/PhpTestRunner.php';
+        $runner = dirname(__DIR__, 2) . '/test-harness/Support/PhpTestRunner.php';
         if (!is_file($runner))
         {
-            throw new RuntimeException('The development-only LocalBase test runner is missing beside this repository.');
+            throw new RuntimeException('The development-only test harness (test-harness/ im Parent) is missing beside this repository.');
         }
         require_once $runner;
         return;
