@@ -10,7 +10,7 @@ namespace OCP\EventDispatcher {
 }
 
 namespace {
-    require_once dirname(__DIR__) . '/bootstrap.php';
+    require_once __DIR__ . '/bootstrap.php';
 
     use OCA\FlzOrganization\Privacy\FlzOrganizationProcessingMetadataProvider;
     use OCA\FlzOrganization\Privacy\FlzOrganizationProcessingMetadataProviderListener;
@@ -31,6 +31,16 @@ namespace {
     }
     if (array_key_exists('personal_runtime_data', $catalog->toArray())) {
         throw new RuntimeException('Der Processing-Katalog enthält personenbezogene Laufzeitdaten.');
+    }
+    foreach ($catalog->toArray()['processings'] as $processing)
+    {
+        foreach ($processing['access_roles'] as $role)
+        {
+            if (str_contains($role, 'app-lokaler Freigabe'))
+            {
+                throw new RuntimeException('Technische Organisationsadministration erfordert keine fachliche app-lokale Freigabe.');
+            }
+        }
     }
 
     $missing = new FlzOrganizationProcessingMetadataProvider('/nicht/vorhanden.json');
