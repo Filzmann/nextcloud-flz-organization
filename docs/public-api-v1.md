@@ -35,6 +35,14 @@ applies across all apps. `HolidayCalendarProvider` exposes public holiday
 dates, labels and inclusive periods plus explicit cache status. `stale` remains usable with a visible
 freshness limitation; `unavailable` is not usable.
 
+`HolidayCalendarSnapshot::toArray()` serializes a `context` object with
+`timezone`, `countryCode`, and `subdivisionCode` (ISO 3166-2), sourced from
+the stored organization calendar context, so consumers need no hardcoded
+region labels. The flat `timezone` key remains for existing V1 consumers.
+`HolidayCalendarSnapshot::fromArray()` parses the payload and falls back to
+`DE` / `DE-BE` for legacy payloads without a `context` field; this addition is
+backward compatible and V1 remains V1.
+
 ## Events
 
 The public event identities are `AbsenceEmployeeDiscoveryEvent`,
