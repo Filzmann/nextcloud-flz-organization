@@ -23,7 +23,7 @@
         "Steuerung sichtbarer Rollen, Bereiche und Berechtigungszordnungen in den Fachapps"
       ],
       "access_roles": [
-        "Native Nextcloud-Administration mit aktiver app-lokaler Freigabe zur Bearbeitung",
+        "Native Nextcloud-Administration im technischen App-Adminbereich",
         "Fachapps ausschließlich lesend über den versionierten PublicApi-V1-Vertrag"
       ],
       "recipients": [
@@ -136,7 +136,7 @@
       "data_categories": ["ISO-Ländercode, ISO-Regionscode, IANA-Zeitzone als AppConfig-Wert calendar_context"],
       "data_subjects": ["Alle Nutzenden der angebundenen Fachapps mittelbar über die fachliche Zeitzone"],
       "purposes": ["Einheitlicher Kalender- und Feiertagskontext für alle Fachapps", "Read-only Projektion über PublicApi V1"],
-      "access_roles": ["Native Nextcloud-Administration mit aktiver app-lokaler Freigabe zur Bearbeitung", "Fachapps lesend über PublicApi V1"],
+      "access_roles": ["Native Nextcloud-Administration im technischen App-Adminbereich", "Fachapps lesend über PublicApi V1"],
       "recipients": [
         {
           "category": "Angebundene Filzmann-Fachapps",
@@ -306,7 +306,7 @@
       "data_categories": ["Rollen- und Gruppen-bezogene Berechtigungsflags als AppConfig-Wert authorization_settings"],
       "data_subjects": ["Mitglieder der betroffenen Rollengruppen mittelbar über Gruppen-IDs"],
       "purposes": ["Steuerung optionaler Peer-Rechte in Fachapps über PublicApi V1", "Read-only Projektion der Berechtigungszuordnung"],
-      "access_roles": ["Native Nextcloud-Administration mit aktiver app-lokaler Freigabe zur Bearbeitung", "Fachapps lesend über PublicApi V1"],
+      "access_roles": ["Native Nextcloud-Administration im technischen App-Adminbereich", "Fachapps lesend über PublicApi V1"],
       "recipients": [
         {
           "category": "Angebundene Filzmann-Fachapps",

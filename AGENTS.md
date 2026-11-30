@@ -44,7 +44,10 @@ configuration remain in this repository.
 The initial scope stores no app-owned personal identifiers or membership
 lists. Event types may transiently carry UIDs only when instantiated by their
 data-owning consumers/providers; this app registers no collector. Therefore a
-PersonalDataProvider and processing catalog are currently not applicable.
+PersonalDataProvider is currently not applicable. The existing Processing
+MetadataProvider publishes the app-owned configuration inventory from
+`resources/privacy-processing.json`; that catalog contains no personal runtime
+records and does not replace a PersonalDataProvider.
 
 The app exposes a native Nextcloud-admin-only configuration surface. Its read
 and write endpoints retain the framework's default administrator check; writes
