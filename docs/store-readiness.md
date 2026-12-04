@@ -1,0 +1,39 @@
+# Store Readiness – flz_organization (Organisationsdienste)
+
+Stand: 2026-12-04, Version 0.1.0, Branch `feat/org-store-readiness` (gepusht).
+
+## Erledigt
+
+- [x] App-ID `flz_organization` store-konform (Repo `Filzmann/nextcloud-flz-organization`)
+- [x] Icon `img/app.svg` (Filzmann-Petrol #245b78, Organigramm-Glyph, 32×32 viewBox wie alle Filzmann-Apps) + Store-Screenshots `img/screenshots/` (synthetische Demo-Daten)
+- [x] Store-Texte de/en in `appinfo/info.xml` (Summary + Description mit Funktionen, Standalone-Verhalten der Fachapps, 403-Hinweis), `<version>0.1.0</version>`
+- [x] Handbuch V1 vollständig (`docs/manual/HANDBUCH.md`, `screenshots.tsv`, 5 Screenshots; `scripts/check-app-manuals` exit 0); PDF-Render im Kandidaten grün
+- [x] Store-Kandidat gebaut: `dist/flz_organization-store-0.1.0.tar.gz` (Gate grün, Commit 9aa270f), SHA-256 `7e6b388e2a2152b215b7d13ee2826fb70a0c84900456acf9626f9e7aa89bc869`, Evidence `dist/flz_organization-store-0.1.0.evidence.json`
+- [x] Admin-Zugriff serverseitig verifiziert (Clean-Instanz nc-compat-reserved, NC 35.0.3.2): Gast → 401, Nicht-Admin → HTTP 403 auf GET **und** POST (`{"message":"Das angemeldete Konto muss ein Administrator sein"}`), Admin → 200. Navigation ist keine Berechtigungsquelle.
+- [x] Runtime-Matrix dokumentiert (`docs/runtime-matrix-test.md`): disable/enable/upgrade, remove+reinstall, Seed-Guard; Findings: Job-Row nach Fresh-Enable, app:remove-Bind-Mount-Hazard (nie `occ app:remove flz_organization` in DDEV mit Bind-Mount ausführen)
+- [x] Tests grün: `php tests/run.php` (14 Dateien + isolated), `node tests/run-js.mjs`; Line-Coverage 86,20 % (918/1065)
+- [x] Zertifikats-Key/CSR lokal: `~/.nextcloud/certificates/flz_organization.{key,csr}` (CN=flz_organization, RSA 2048)
+- [x] Zertifikats-PR: nextcloud/app-certificate-requests#1543 (Branch `cert-flz_organization`, DCO grün) – wartet auf Merge durch das Nextcloud-Team (vgl. #1541, gemerged von mgallien)
+
+## Offen (externe/manuelle Schritte)
+
+1. **Zertifikat abholen**, sobald PR #1543 gemerged ist:
+   `gh api repos/nextcloud/app-certificate-requests/contents/flz_organization/flz_organization.crt -H 'Accept: application/vnd.github.raw' -o ~/.nextcloud/certificates/flz_organization.crt`
+2. **App registrieren** (manuell durch Simon): https://apps.nextcloud.com/developer/apps/new — App-ID `flz_organization`, Zertifikat `flz_organization.crt` + ID-Signatur:
+   `echo -n "flz_organization" | openssl dgst -sha512 -sign ~/.nextcloud/certificates/flz_organization.key | openssl base64 -A`
+   (fertige Signatur liegt nach Schritt 1 in `/tmp/flz_organization.idsig.txt`)
+3. **Signieren + Releasen** (nach Schritt 1): Kandidat entpacken, auf der Clean-Instanz
+   `ddev exec php html/occ integrity:sign-app --path=... --privateKey=.../flz_organization.key --certificate=.../flz_organization.crt`,
+   `occ integrity:check-app` + manuelle sha512-Prüfung aller Hashes, repack als
+   `dist/flz_organization-store-v0.1.0-signed.tar.gz`, Release-Signatur
+   `openssl dgst -sha512 -sign <key> <tar.gz> | openssl base64 -A` (gegen crt verifizieren),
+   GitHub-Release v0.1.0 (Repo Filzmann/nextcloud-flz-organization, Asset signed.tar.gz, HTTP 200 prüfen).
+4. **Store-Upload**: `POST https://apps.nextcloud.com/api/v1/apps/releases` (JSON `{"download": <GitHub-Asset-URL>, "signature": <base64-sha512>}`, `Authorization: Token <Account-API-Token>`) → erwartet HTTP 201; danach Store-Seite https://apps.nextcloud.com/apps/flz_organization prüfen (listet 0.1.0).
+
+## Evidence
+
+- Kandidat + Evidence: `dist/flz_organization-store-0.1.0.tar.gz(.evidence.json)` im Parent
+- Runtime/Sicherheit: `docs/runtime-matrix-test.md`, `docs/manual-acceptance.md`
+- Nach Upload: Abschnitt hier mit HTTP-Codes, SHA-256, Signatur-Verifikation und Store-API-Antwort ergänzen (Pattern siehe `brsprechstundenbuch/docs/store-readiness.md`).
+
+Ab Store-Release gilt ADR 0005 (Production: keine breaking changes an öffentlichen APIs, Verträgen, Schema, Berechtigungen, Metadaten).
