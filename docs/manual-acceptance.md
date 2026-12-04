@@ -17,3 +17,39 @@ ORG-06 | The current and next two holiday years are registered/refreshed by the 
 ORG-07 | Deactivation, removal, and reinstall follow the documented development lifecycle. | [ ] PASS [ ] FAIL | 
 
 This file is an unfilled repeatable instruction. Local entries are not release evidence.
+
+## Bedienungsregression (Release-Gate)
+
+Verbindliches Prinzip ab 2026-12-04: „Was funktioniert, darf bleiben“. Vor
+jedem Release ist eine nachvollziehbare Auswirkungsanalyse des erlernten
+Bedienablaufs zu dokumentieren; unbegründete Bedienungsregressionen oder
+fehlende verpflichtende Nachweise blockieren die reguläre Freigabe. Details
+stehen im lokalen Skill `work-in-nextcloud-app` (Abschnitt „UI and
+accessibility contract“).
+
+Dokumentierter Referenzstand bei Einführung (2026-12-04): kein freigegebener Tag vorhanden; Entwicklungsreferenzstand `9aa270f` (HEAD), Nextcloud 35.0.3.2 (lokale DDEV-Runtime nc-compat-reserved) – als Entwicklungsstand, nicht als freigegeben, kennzeichnen.
+
+Automatisierter semantischer Browser-Smoke (lokale DDEV-Clean-Instanz, 2026-12-04, Stand `9aa270f`, Nextcloud 35.0.3.2, synthetische Demo-Daten, keine Pixelvergleiche): BESTANDEN – Admin sieht Admin-Bereich (HTTP 200, „Organisationsdienste-Verwaltung" sichtbar); normaler Demo-Nutzer `flz-demo-it` erhält auf `/apps/flz_organization/admin` serverseitig HTTP 403 (GET und POST), Gast 401; App-Menü des normalen Kontos enthält keinen Eintrag. Flow: `tests/js/browser-ddev-smoke.mjs` über `scripts/browser-ddev-smoke.sh` (Parent).
+
+| Feld | Eintrag |
+|---|---|
+| Referenzstand (Release/Tag/Commit) | |
+| Plattformversion (Nextcloud) | |
+| Referenzstand freigegeben? | [ ] ja [ ] nein – dann eindeutig als Entwicklungsreferenzstand kennzeichnen, nicht als freigegeben ausgeben |
+| Betroffene Rollen | |
+| Betroffene Kernabläufe | |
+
+Kernabläufe anhand stabiler semantischer Merkmale prüfen: notwendige Aktionen
+auffindbar, Bezeichnungen und Reihenfolge nachvollziehbar, Navigation und
+Kernabläufe erhalten, Berechtigungsgrenzen korrekt; bei relevanter Änderung
+zusätzlich Tastatur/Fokus, responsive Ansicht, Fehlersituationen und fachliche
+Standardwerte. Visuelle Vergleiche nur mit synthetischen Testdaten und nach
+bewusster Prüfung. Ergebnis je Kernablauf dokumentieren (bestanden /
+fehlgeschlagen / nicht geprüft / nicht betroffen mit Begründung); die
+projektspezifischen Statusbegriffe dieses Formulars haben Vorrang.
+
+| ID | Kernablauf | Geprüfte semantische Merkmale | Ergebnis | Warum/Beleg/Abweichung |
+|---|---|---|---|---|
+| R1 | Admin-Übersicht `Organisationsdienste` zeigt Konfigurationsstatus und die drei Verwaltungsbereiche. | HTTP 200 als Admin; Bezeichnung „Organisationsdienste-Verwaltung" sichtbar; Status-Karten gerendert | [ ] bestanden [ ] fehlgeschlagen [ ] nicht geprüft [ ] nicht betroffen | |
+| R2 | Admin-Formulare für Organisationsdefinition und Kalenderkontext sind über die Admin-Navigation erreichbar und beschriftet. | HTTP 200 als Admin; Formulare mit Feldern (Rollen-Grid, Land/Region) sichtbar | [ ] bestanden [ ] fehlgeschlagen [ ] nicht geprüft [ ] nicht betroffen | |
+| R3 | Normales Konto sieht keinen App-Menü-Eintrag und erhält direkten Aufruf des Admin-Bereichs serverseitig verweigert. | HTTP 403 (GET und POST) für Nicht-Admin; 401 für Gäste; kein App-Inhalt sichtbar | [ ] bestanden [ ] fehlgeschlagen [ ] nicht geprüft [ ] nicht betroffen | |
