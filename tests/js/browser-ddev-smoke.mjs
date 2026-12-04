@@ -9,7 +9,7 @@ const CONFIG = {
     appId: 'flz_organization',
     rootSelector: '.app-flz_organization',
     headingParts: ['Organisationsdienste'],
-    navigateTo: '/admin',
+    navigateTo: '/apps/flz_organization/admin',
     expectStatus: 200,
 };
 
