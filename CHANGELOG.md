@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.0 (2026-12-04) – Erstes Store-Release
+
+- Store-Auftritt: Version 0.1.0, Store-Texte de/en in `appinfo/info.xml`, Icon `img/app.svg` (Filzmann-Petrol #245b78 mit Organigramm-Glyph), Store-Screenshots `img/screenshots/`.
+- Handbuch V1 neu aufgebaut: `docs/manual/HANDBUCH.md` + `screenshots.tsv` + Screenshots (ausschließlich synthetische Demo-Daten, aufgenommen auf der Clean-Instanz).
+- Admin-Bereich serverseitig geprüft: Nicht-Admins erhalten HTTP 403 (GET und POST), Gäste 401; Navigation ist keine Berechtigungsquelle.
+- Runtime-Matrix auf NC 35 dokumentiert (`docs/runtime-matrix-test.md`): disable/enable/upgrade, remove+reinstall-Zyklus, Seed-Guard; Finding: Job-Row nach Fresh-Enable sowie app:remove-Bind-Mount-Hazard.
+- Test-Suite: 14 PHP-Testdateien (inkl. neuer Execution-Tests für HolidayCalendarService-Cache-Lebenszyklus und OrganizationAdminService-Fehlerpfade) + JS-Verhaltenstests grün; Line-Coverage 86,20 % (918/1065, Xdebug+phpcov).
+
 ## Unreleased
 
 - Clarified that the existing configuration ProcessingMetadataProvider remains
