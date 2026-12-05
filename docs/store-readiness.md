@@ -37,3 +37,9 @@ Stand: 2026-12-04, Version 0.1.0, Branch `feat/org-store-readiness` (gepusht).
 - Nach Upload: Abschnitt hier mit HTTP-Codes, SHA-256, Signatur-Verifikation und Store-API-Antwort ergänzen (Pattern siehe `brsprechstundenbuch/docs/store-readiness.md`).
 
 Ab Store-Release gilt ADR 0005 (Production: keine breaking changes an öffentlichen APIs, Verträgen, Schema, Berechtigungen, Metadaten).
+
+## Stand 2026-12-06 (Kandidaten-Welle nc35-rc20261205-01)
+
+- Store-Kandidat frisch gebaut aus aktuellem HEAD `3a319f9` (Branch `fix/browser-smoke-navigate-to`):
+  `dist/flz_organization-store-nc35-rc20261205-01.tar.gz`, Gate grün, SHA-256 `74bb4a9985b24984775452ff55afd2c67dbfbd510f3d353ab797499e9c9d2022`, Evidence `dist/flz_organization-store-nc35-rc20261205-01.evidence.json`.
+- Zertifikats-PR nextcloud/app-certificate-requests#1543 weiterhin OPEN (geprüft 2026-12-06); key+CSR lokal verifiziert (Pubkey-Match). Signierung sobald das Zertifikat nach Merge bereitsteht.
