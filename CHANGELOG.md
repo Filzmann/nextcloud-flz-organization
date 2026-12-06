@@ -53,6 +53,8 @@
 - Added runtime matrix test documentation for DI, background-job, deactivation,
   removal, and reinstall scenarios.
 
+- info.xml: Marketing-Positionierung (DSGVO/Self-Hosted/AGPL, Filzmann-Brand) in name/summary/description; website/bugs-URL ergänzt; l10n-Kataloge synchronisiert.
+
 ## 0.1.0-dev.2 - 2026-11-07
 
 - Initial administration surface implementation with CSRF protection

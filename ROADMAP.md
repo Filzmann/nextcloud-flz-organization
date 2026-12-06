@@ -15,3 +15,17 @@
 - Decide public App Store suitability and maintainer governance before any
   publication.
 
+## Marktanalyse 2026-12-06 (Quelle: Parent docs/market-analysis/, siehe roadmap-empfehlungen.md, produkte/flz_organization.md, review-2026-12-06.md)
+
+### MKT-ORG-01 – Zertifikats-PR #1543 mergen und Store-Upload
+
+- Aufgabe: Zertifikats-PR #1543 mergen und den Store-Upload nach Freigabe durch Simon durchführen.
+- Begründung: Store-Uploads der fertigen Kandidaten stehen als P2-Horizont H1 an erster Stelle; PR #1543 ist für flz_organization laut Review noch offen (Parent `docs/market-analysis/roadmap-empfehlungen.md`, `docs/market-analysis/review-2026-12-06.md`).
+- Status: offen
+- Gate: Freigabe Simon
+
+### MKT-ORG-02 – Suite-Pflicht-Provider weiter pflegen (FR-02)
+
+- Aufgabe: Als Suite-Pflicht-Provider (öffentliche V1-Verträge, fail-closed) weiter pflegen; FR-02 (kleinste öffentliche V1-Grenzen, Aktivierungs-/Versionshandshake) aus dem systemweiten Zukunftsplan weiter umsetzen.
+- Begründung: flz_organization ist als öffentlicher V1-Provider Kern des geplanten Compliance-Bundles für Behörden/KMU (Parent `docs/market-analysis/roadmap-empfehlungen.md`, `docs/market-analysis/produkte/flz_organization.md`).
+- Status: offen
