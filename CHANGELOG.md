@@ -10,6 +10,8 @@
 
 ## Unreleased
 
+- Store-Readiness: Kandidat `nc35-rc20261207-01` aus HEAD `6049445` gebaut (Gate exit 0, SHA-256 `7034ffff…780da`, signierfertig). Zertifikats-PR #1543: angeforderte Änderungen adressiert (AI-Offenlegung im PR-Template, DCO grün) — wartet auf Merge; danach crt holen + DDEV-Signierung + Store-Upload (Delivery-Ereignis Simon). Details in `docs/store-readiness.md`.
+
 - Clarified that the existing configuration ProcessingMetadataProvider remains
   applicable while no app-owned subject records require a PersonalDataProvider.
 - Corrected its catalog's configuration-access projection to the native

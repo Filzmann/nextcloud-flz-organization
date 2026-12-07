@@ -1,6 +1,6 @@
 # Store Readiness – flz_organization (Organisationsdienste)
 
-Stand: 2026-12-04, Version 0.1.0, Branch `feat/org-store-readiness` (gepusht).
+Stand: 2026-12-07, Version 0.1.0, Branch `feat/org-store-readiness` (gepusht).
 
 ## Erledigt
 
@@ -13,7 +13,7 @@ Stand: 2026-12-04, Version 0.1.0, Branch `feat/org-store-readiness` (gepusht).
 - [x] Runtime-Matrix dokumentiert (`docs/runtime-matrix-test.md`): disable/enable/upgrade, remove+reinstall, Seed-Guard; Findings: Job-Row nach Fresh-Enable, app:remove-Bind-Mount-Hazard (nie `occ app:remove flz_organization` in DDEV mit Bind-Mount ausführen)
 - [x] Tests grün: `php tests/run.php` (14 Dateien + isolated), `node tests/run-js.mjs`; Line-Coverage 86,20 % (918/1065)
 - [x] Zertifikats-Key/CSR lokal: `~/.nextcloud/certificates/flz_organization.{key,csr}` (CN=flz_organization, RSA 2048)
-- [x] Zertifikats-PR: nextcloud/app-certificate-requests#1543 (Branch `cert-flz_organization`, DCO grün) – wartet auf Merge durch das Nextcloud-Team (vgl. #1541, gemerged von mgallien)
+- [x] Zertifikats-PR: nextcloud/app-certificate-requests#1543 (Branch `cert-flz_organization`, DCO grün). **Stand 07.12.2026:** CHANGES_REQUESTED von @mgallien (AI-Offenlegung im PR-Template) adressiert — Template-Abschnitt unverändert übernommen, DCO-Check grün, Antwort-Comment gepostet; wartet auf Re-Review/Merge durch das Nextcloud-Team (vgl. #1541, gemerged von mgallien)
 
 ## Offen (externe/manuelle Schritte)
 
@@ -43,3 +43,12 @@ Ab Store-Release gilt ADR 0005 (Production: keine breaking changes an öffentlic
 - Store-Kandidat frisch gebaut aus aktuellem HEAD `3a319f9` (Branch `fix/browser-smoke-navigate-to`):
   `dist/flz_organization-store-nc35-rc20261205-01.tar.gz`, Gate grün, SHA-256 `74bb4a9985b24984775452ff55afd2c67dbfbd510f3d353ab797499e9c9d2022`, Evidence `dist/flz_organization-store-nc35-rc20261205-01.evidence.json`.
 - Zertifikats-PR nextcloud/app-certificate-requests#1543 weiterhin OPEN (geprüft 2026-12-06); key+CSR lokal verifiziert (Pubkey-Match). Signierung sobald das Zertifikat nach Merge bereitsteht.
+
+## Stand 2026-12-07 (Kandidaten-Welle nc35-rc20261207-01)
+
+- Store-Kandidat frisch gebaut aus aktuellem HEAD `6049445` (Arbeitsbaum clean):
+  `scripts/build-app-store-candidate.sh --app flz_organization --label nc35-rc20261207-01`
+  Gate exit 0 → `dist/flz_organization-store-nc35-rc20261207-01.tar.gz`, SHA-256
+  `7034ffffaf73833648f4b5624c17a0e10f74fd7751ef803c99462b0addd780da`, Evidence
+  `dist/flz_organization-store-nc35-rc20261207-01.evidence.json` (inkl. gerendertem Handbuch-PDF) — signierfertig.
+- Nach Merge von PR #1543: `flz_organization.crt` aus upstream master holen (siehe Offen-Schritt 1), Kandidaten entpacken, in DDEV signieren (`occ integrity:sign-app --privateKey=…/flz_organization.key --certificate=…/flz_organization.crt --path=<stage>`), sha512-Hashes in `appinfo/signature.json` verifizieren (inkl. Negativtest), als `dist/flz_organization-store-nc35-rc20261207-01-signed.tar.gz` repacken. Registrierung + Store-Upload bleiben menschlich freizugebende Delivery-Ereignisse (Simon).

@@ -21,7 +21,7 @@
 
 - Aufgabe: Zertifikats-PR #1543 mergen und den Store-Upload nach Freigabe durch Simon durchführen.
 - Begründung: Store-Uploads der fertigen Kandidaten stehen als P2-Horizont H1 an erster Stelle; PR #1543 ist für flz_organization laut Review noch offen (Parent `docs/market-analysis/roadmap-empfehlungen.md`, `docs/market-analysis/review-2026-12-06.md`).
-- Status: offen
+- Status: offen. Stand 07.12.2026: Store-Kandidat `nc35-rc20261207-01` aus HEAD `6049445` gebaut (Gate exit 0, SHA-256 `7034ffff…780da`, signierfertig); PR #1543 nach CHANGES_REQUESTED adressiert (AI-Offenlegung im PR-Template, DCO grün) — wartet auf Re-Review/Merge. Danach: crt holen, DDEV-Signierung, Store-Upload.
 - Gate: Freigabe Simon
 
 ### MKT-ORG-02 – Suite-Pflicht-Provider weiter pflegen (FR-02)
