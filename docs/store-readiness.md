@@ -60,3 +60,13 @@ Ab Store-Release gilt ADR 0005 (Production: keine breaking changes an öffentlic
 - Signierung in DDEV (NC 35.0.3.2) mit `occ integrity:sign-app` (key+crt): signiertes Archiv `dist/flz_organization-store-nc35-rc20261208-01-signed.tar.gz`, SHA-256 `f9808dadfd5deb2f5afd203defefb4c368e6e6310d28f6b985a932da734ff8ff`, 98 Dateien, Evidence `dist/flz_organization-store-nc35-rc20261208-01-signed.tar.gz.evidence.json`, signiert 2026-12-08T13:51:38Z (reproduzierbar, SOURCE_DATE_EPOCH=1796663415 = Commit-Epoche).
 - Verifikation: alle 72 Hashes aus `appinfo/signature.json` sha512-match (mismatches=0); Negativtest (Tamper an `appinfo/info.xml`) erkannt (mismatches=1), nach Restore wieder 0. Log: `/home/filzmann/br-compat-gate/work/sign-20261208.log`.
 - Verbleibend (manuell, Simon): App-Registrierung auf apps.nextcloud.com (crt + ID-Signatur aus key), Store-Upload (`POST /api/v1/apps/releases`), Store-Seite + GitHub-Release prüfen. Ab erstem Store-Release: ADR 0005 (Production).
+
+## Stand 2026-12-08 (Registrierung + Store-Release 0.1.0 — LIVE)
+
+- Registrierung `POST /api/v1/apps` (`id` + `certificate` PEM + `signature` = ID-Signatur aus `flz_organization.key`): **HTTP 201** am 2026-12-08.
+- Erster Release-POST: **HTTP 400** — Store-XSD-Verstoß in `appinfo/info.xml` (`navigations` erwartete `navigation`-Kinder; `scripts`/`styles` sind im Store-Schema nicht vorgesehen). Fix in Commit `5154c26` (`<navigation role="admin">`; `scripts`/`styles` entfernt — die Admin-Templates laden `js/admin.js`/`css/admin.css` bereits selbst via `script()`/`style()`); lokal gegen `https://apps.nextcloud.com/schema/apps/info.xsd` validiert, `php tests/run.php` + JS-Verhaltenstests grün.
+- Kandidat neu gebaut aus `5154c26` (`dist/flz_organization-store-nc35-rc20261208-01.tar.gz`, SHA-256 `2d146136fb9218ca31d47878440a910c44df3c2ba57d2266bb17e81ec3a49783`), in DDEV neu signiert: `dist/flz_organization-store-nc35-rc20261208-01-signed.tar.gz`, SHA-256 `ab100b4113af2e2073a9303125051c43057b7509adad8ad4f3d2a78fb856a978`, 72/72 Hashes match, Tamper-Negativtest bestanden, Evidence `…-signed.tar.gz.evidence.json`.
+- GitHub-Release v0.1.0: Asset ersetzt (alte Asset-ID gelöscht, neu hochgeladen; Download-SHA256 = lokal `ab100b41…`, HTTP 200). Neue Release-Signatur (SHA512 mit `flz_organization.key`) gegen crt verifiziert (Verified OK).
+- Erneuter Release-POST `POST /api/v1/apps/releases`: **HTTP 201** am 2026-12-08.
+- Store-Seite `https://apps.nextcloud.com/apps/flz_organization` listet **0.1.0** (geprüft 2026-12-08).
+- Ab diesem Release: ADR 0005 Production.
