@@ -10,6 +10,7 @@
 
 ## Unreleased
 
+- Store-Readiness 2026-12-08: Zertifikats-PR #1543 gemerged (13:28:53Z), crt verifiziert; Kandidat `nc35-rc20261208-01` aus HEAD `38dfd87` in DDEV signiert und sha512-verifiziert inkl. Negativtest — signiertes Archiv `dist/flz_organization-store-nc35-rc20261208-01-signed.tar.gz` (SHA-256 `f9808dad…ff8ff`, 98 Dateien). Verbleibend: App-Registrierung + Store-Upload (Simon). Details in `docs/store-readiness.md`.
 - Store-Readiness: Kandidat `nc35-rc20261207-01` aus HEAD `6049445` gebaut (Gate exit 0, SHA-256 `7034ffff…780da`, signierfertig). Zertifikats-PR #1543: angeforderte Änderungen adressiert (AI-Offenlegung im PR-Template, DCO grün) — wartet auf Merge; danach crt holen + DDEV-Signierung + Store-Upload (Delivery-Ereignis Simon). Details in `docs/store-readiness.md`.
 
 - Clarified that the existing configuration ProcessingMetadataProvider remains
