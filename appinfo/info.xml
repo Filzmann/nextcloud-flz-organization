@@ -54,17 +54,10 @@ Bestandteil der Filzmann Full Suite für Nextcloud (Open Source, AGPL).</descrip
         <job>OCA\FlzOrganization\BackgroundJob\RefreshHolidayCalendarJob</job>
     </background-jobs>
     <navigations>
-        <admin>
+        <navigation role="admin">
             <name>Organisationsdienste</name>
-            <name lang="de">Organisationsdienste</name>
             <route>flz_organization.admin.index</route>
-            <route-params />
-        </admin>
+            <order>85</order>
+        </navigation>
     </navigations>
-    <scripts>
-        <admin>js/admin.js</admin>
-    </scripts>
-    <styles>
-        <admin>css/admin.css</admin>
-    </styles>
 </info>
