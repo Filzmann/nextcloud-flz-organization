@@ -21,6 +21,8 @@ $tests =
     __DIR__ . '/Integration/ApplicationIntegrationTest.php',
     __DIR__ . '/Permission/PermissionProviderTest.php',
     __DIR__ . '/Controller/AdminControllerTest.php',
+    __DIR__ . '/Organization/OrganizationPermissionPolicyTest.php',
+    __DIR__ . '/Calendar/HolidayPeriodTest.php',
     __DIR__ . '/BackgroundJob/RefreshHolidayCalendarJobTest.php',
 ];
 
