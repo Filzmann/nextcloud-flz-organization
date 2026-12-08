@@ -21,8 +21,7 @@
 
 - Aufgabe: Zertifikats-PR #1543 mergen und den Store-Upload nach Freigabe durch Simon durchführen.
 - Begründung: Store-Uploads der fertigen Kandidaten stehen als P2-Horizont H1 an erster Stelle; PR #1543 ist für flz_organization laut Review noch offen (Parent `docs/market-analysis/roadmap-empfehlungen.md`, `docs/market-analysis/review-2026-12-06.md`).
-- Status: offen. Stand 08.12.2026: PR #1543 gemerged (2026-12-08T13:28:53Z), crt verifiziert (SHA-256 `99ccabe5…c60f`); Kandidat `nc35-rc20261208-01` aus HEAD `38dfd87` in DDEV signiert + verifiziert inkl. Negativtest (signiertes Archiv SHA-256 `f9808dad…ff8ff`, 98 Dateien). Verbleibend: App-Registrierung + Store-Upload (Freigabe Simon). Details: `docs/store-readiness.md`.
-- Gate: Freigabe Simon
+- Status: offen. Stand 08.12.2026: PR #1543 gemerged (2026-12-08T13:28:53Z), crt verifiziert (SHA-256 `99ccabe5…c60f`); Kandidat `nc35-rc20261208-01` aus HEAD `38dfd87` in DDEV signiert + verifiziert inkl. Negativtest (signiertes Archiv SHA-256 `f9808dad…ff8ff`, 98 Dateien). **Erledigt 2026-12-08:** App-Registrierung HTTP 201; erster Release-POST HTTP 400 (Store-XSD: navigations/scripts/styles in info.xml) → Fix `5154c26`, Kandidat neu signiert (SHA-256 `ab100b41…a978`), GitHub-Asset v0.1.0 ersetzt, erneuter POST HTTP 201; Store-Seite listet 0.1.0. Ab jetzt Production (ADR 0005). Details: `docs/store-readiness.md`.
 
 ### MKT-ORG-02 – Suite-Pflicht-Provider weiter pflegen (FR-02)
 
