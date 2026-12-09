@@ -53,3 +53,7 @@ projektspezifischen Statusbegriffe dieses Formulars haben Vorrang.
 | R1 | Admin-Übersicht `Organisationsdienste` zeigt Konfigurationsstatus und die drei Verwaltungsbereiche. | HTTP 200 als Admin; Bezeichnung „Organisationsdienste-Verwaltung" sichtbar; Status-Karten gerendert | [ ] bestanden [ ] fehlgeschlagen [ ] nicht geprüft [ ] nicht betroffen | |
 | R2 | Admin-Formulare für Organisationsdefinition und Kalenderkontext sind über die Admin-Navigation erreichbar und beschriftet. | HTTP 200 als Admin; Formulare mit Feldern (Rollen-Grid, Land/Region) sichtbar | [ ] bestanden [ ] fehlgeschlagen [ ] nicht geprüft [ ] nicht betroffen | |
 | R3 | Normales Konto sieht keinen App-Menü-Eintrag und erhält direkten Aufruf des Admin-Bereichs serverseitig verweigert. | HTTP 403 (GET und POST) für Nicht-Admin; 401 für Gäste; kein App-Inhalt sichtbar | [ ] bestanden [ ] fehlgeschlagen [ ] nicht geprüft [ ] nicht betroffen | |
+
+## Staging-Pass 2026-12-08 (DDEV nextcloud-dev, NC 35.0.3.2, nach `occ upgrade`)
+
+- Admin-Route `/index.php/apps/flz_organization/admin` als admin HTTP 200 (Navigation `role=admin`; `/settings/admin/...` ist 403, da keine Settings-Section registriert — erwartet).

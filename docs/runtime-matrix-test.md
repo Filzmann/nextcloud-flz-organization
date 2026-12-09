@@ -154,7 +154,7 @@ Executed 2026-12-04 on the workspace DDEV instance (Nextcloud 35, `nextcloud-dev
 - [x] Reinstall test — fresh enable green, services resolvable
 - [x] Route accessibility test (admin)
 - [x] Route accessibility test (non-admin)
-- [x] Demo seed guard — `occ flzcalendar:demo:seed` equivalent org seeding rejects accounts outside the demo pack ("Konto gehört nicht diesem Demo-Pack")
+- [x] Demo seed guard — `occ flzcalendar:demo:seed` equivalent org seeding rejects accounts that are not registered as demo accounts ("nicht als Demokonto registriert"); since the suite-wide registry (flz_shared 0.4.0, `flz-suite-demo`) registered demo accounts are reused across packs
 
 ### Findings
 
