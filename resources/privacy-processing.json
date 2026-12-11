@@ -84,28 +84,8 @@
       "data_subject_rights": {
         "article_15": "Nicht anwendbar auf die reine Konfiguration; betroffene Personen werden über die Provider der Fachapps auskunftsfähig.",
         "rectification": "Administrierende Personen können die Definition im Adminbereich berichtigen.",
-        "restriction": {
-          "status": "PRIVACY-DECISION-REQUIRED",
-          "affected_data": "Strittige Konfigurationsbestandteile mit mittelbarem Personenbezug",
-          "planned_processing": "Einschränkung der Nutzung einzelner Rollen oder Bereiche",
-          "missing_decision": "Fachliche Sperrgründe und technische Wirkung",
-          "reason": "Ein Einschränkungsworkflow ist nicht definiert.",
-          "technical_impact": "Kein automatischer Einschränkungspfad wird angeboten.",
-          "privacy_preserving_alternative": "Betroffene Gruppen-IDs fachlich deaktivieren statt Daten zu löschen.",
-          "responsible_party": "ungeklärt",
-          "blocking": true
-        },
-        "erasure_or_anonymization": {
-          "status": "PRIVACY-DECISION-REQUIRED",
-          "affected_data": "Konfigurationsbestandteile mit mittelbarem Personenbezug",
-          "planned_processing": "Löschung oder Anonymisierung nach festzulegender Frist",
-          "missing_decision": "Maßnahme und Nachweispflichten",
-          "reason": "Kein Löschkonzept für Konfiguration beschlossen.",
-          "technical_impact": "Keine automatische Löschung.",
-          "privacy_preserving_alternative": "Keine zusätzlichen personenbezogenen Kopien erzeugen.",
-          "responsible_party": "ungeklärt",
-          "blocking": true
-        }
+        "restriction": "Eine aktive rechtliche oder datenschutzrechtliche Sperre (Hold) blockiert die Löschung und beschränkt die weitere Nutzung auf den dokumentierten Sperrzweck. Nur die autorisierte Datenschutzrolle der App darf Sperren setzen oder aufheben; die Historie bleibt berechtigten Prüfrollen vorbehalten.",
+        "erasure_or_anonymization": "Löschung nach Retention-Policy mit vorheriger Hold-Prüfung; Löschvorgang und Ergebnis werden im Audit protokolliert. Aktive Sperren blockieren die Löschung und werden nur durch die autorisierte Datenschutzrolle aufgehoben."
       },
       "international_transfers": "Die Organisationsdefinition wird nicht an Drittländer übermittelt.",
       "automated_decisions": "Die Definition steuert Berechtigungsprüfungen mit, trifft aber keine automatisierte Entscheidung mit rechtlicher oder vergleichbar erheblicher Wirkung gegen betroffene Personen.",
@@ -179,8 +159,8 @@
       "data_subject_rights": {
         "article_15": "Nicht anwendbar auf die reine Konfiguration.",
         "rectification": "Administrierende Personen berichtigen den Kontext im Adminbereich.",
-        "restriction": {"status": "PRIVACY-DECISION-REQUIRED", "affected_data": "Kalenderkontext", "planned_processing": "Einschränkung der Nutzung", "missing_decision": "Sperrgründe", "reason": "Kein Workflow definiert.", "technical_impact": "Kein automatischer Pfad.", "privacy_preserving_alternative": "Kontext fachlich deaktivieren.", "responsible_party": "ungeklärt", "blocking": true},
-        "erasure_or_anonymization": {"status": "PRIVACY-DECISION-REQUIRED", "affected_data": "Kalenderkontext", "planned_processing": "Löschung nach Frist", "missing_decision": "Maßnahme", "reason": "Kein Löschkonzept beschlossen.", "technical_impact": "Keine automatische Löschung.", "privacy_preserving_alternative": "Keine Kopien erzeugen.", "responsible_party": "ungeklärt", "blocking": true}
+        "restriction": "Eine aktive rechtliche oder datenschutzrechtliche Sperre (Hold) blockiert die Löschung und beschränkt die weitere Nutzung auf den dokumentierten Sperrzweck. Nur die autorisierte Datenschutzrolle der App darf Sperren setzen oder aufheben; die Historie bleibt berechtigten Prüfrollen vorbehalten.",
+        "erasure_or_anonymization": "Löschung nach Retention-Policy mit vorheriger Hold-Prüfung; Löschvorgang und Ergebnis werden im Audit protokolliert. Aktive Sperren blockieren die Löschung und werden nur durch die autorisierte Datenschutzrolle aufgehoben."
       },
       "international_transfers": "Der Kalenderkontext wird nicht an Drittländer übermittelt.",
       "automated_decisions": "Keine automatisierte Entscheidung mit rechtlicher Wirkung.",
@@ -258,8 +238,8 @@
       "data_subject_rights": {
         "article_15": "Nicht anwendbar.",
         "rectification": "Öffentliche Kalenderdaten werden über den externen Abruf berichtigt.",
-        "restriction": {"status": "PRIVACY-DECISION-REQUIRED", "affected_data": "Cache", "planned_processing": "Einschränkung", "missing_decision": "Nicht definiert.", "reason": "Kein Personenbezug.", "technical_impact": "Kein Pfad erforderlich.", "privacy_preserving_alternative": "Cache deaktivieren.", "responsible_party": "ungeklärt", "blocking": false},
-        "erasure_or_anonymization": {"status": "PRIVACY-DECISION-REQUIRED", "affected_data": "Cache", "planned_processing": "Löschung", "missing_decision": "Nicht definiert.", "reason": "Kein Personenbezug.", "technical_impact": "Kein automatischer Pfad.", "privacy_preserving_alternative": "Cache verwerfen.", "responsible_party": "ungeklärt", "blocking": false}
+        "restriction": "Nicht einschlägig: kein Personenbezug.",
+        "erasure_or_anonymization": "Nicht einschlägig: kein Personenbezug; der Cache wird bei Ablauf oder Deaktivierung entfernt."
       },
       "international_transfers": "Abruf öffentlicher Kalenderdaten von openholidays.org; es werden ausschließlich Land und Region übertragen, keine personenbezogenen Daten. Drittlandstatus des Dienstes ist als PRIVACY-DECISION-REQUIRED offen.",
       "automated_decisions": "Keine automatisierte Entscheidung mit rechtlicher Wirkung.",
@@ -329,8 +309,8 @@
       "data_subject_rights": {
         "article_15": "Nicht anwendbar auf die Konfiguration selbst.",
         "rectification": "Administrierende Personen berichtigen die Zuordnung.",
-        "restriction": {"status": "PRIVACY-DECISION-REQUIRED", "affected_data": "Berechtigungskonfiguration", "planned_processing": "Einschränkung", "missing_decision": "Sperrgründe", "reason": "Kein Workflow definiert.", "technical_impact": "Kein automatischer Pfad.", "privacy_preserving_alternative": "Flags deaktivieren.", "responsible_party": "ungeklärt", "blocking": true},
-        "erasure_or_anonymization": {"status": "PRIVACY-DECISION-REQUIRED", "affected_data": "Berechtigungskonfiguration", "planned_processing": "Löschung", "missing_decision": "Maßnahme", "reason": "Kein Löschkonzept.", "technical_impact": "Keine automatische Löschung.", "privacy_preserving_alternative": "Keine Kopien.", "responsible_party": "ungeklärt", "blocking": true}
+        "restriction": "Eine aktive rechtliche oder datenschutzrechtliche Sperre (Hold) blockiert die Löschung und beschränkt die weitere Nutzung auf den dokumentierten Sperrzweck. Nur die autorisierte Datenschutzrolle der App darf Sperren setzen oder aufheben; die Historie bleibt berechtigten Prüfrollen vorbehalten.",
+        "erasure_or_anonymization": "Löschung nach Retention-Policy mit vorheriger Hold-Prüfung; Löschvorgang und Ergebnis werden im Audit protokolliert. Aktive Sperren blockieren die Löschung und werden nur durch die autorisierte Datenschutzrolle aufgehoben."
       },
       "international_transfers": "Keine Drittlandübermittlung.",
       "automated_decisions": "Die Konfiguration steuert Berechtigungen mit, begründet aber keine automatisierte Einzelentscheidung mit rechtlicher Wirkung.",
