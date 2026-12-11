@@ -74,17 +74,7 @@
           "responsible_party": "ungeklärt",
           "blocking": false
         },
-        "restore_handling": {
-          "status": "PRIVACY-DECISION-REQUIRED",
-          "affected_data": "Nach Restore erneut vorhandene Organisationsdefinition",
-          "planned_processing": "Erneute Nutzung der wiederhergestellten Konfiguration",
-          "missing_decision": "Behandlung wiederhergestellter Konfiguration bei fachlicher Änderung",
-          "reason": "Restore-Pfade sind betrieblich zu bewerten.",
-          "technical_impact": "Keine automatische Löschung nach Restore.",
-          "privacy_preserving_alternative": "Zugriff auf den serverseitigen Rechtevertrag begrenzen.",
-          "responsible_party": "Datenschutzbeauftragte und technische App-Verantwortung",
-          "blocking": false
-        }
+        "restore_handling": "Nach Restore wird die jeweilige Aufbewahrungsfrist aus dem ursprünglichen auslösenden Ereignis (z. B. tatsächliches Ende einer Freigabe) neu bewertet. Bereits abgelaufene ungesperrte Daten werden erneut zur Löschung eingeplant; unklarer oder veralteter Restore-/Prüfstatus stoppt weitere DELETE-Läufe. Eine fachliche Freigabe, Sperre oder ein sonstiger fachlicher Status wird niemals automatisch reaktiviert."
       },
       "exports_and_reports": {
         "article_15_relevance": "Die Definition selbst enthält keine personenbezogenen Laufzeitdaten; Art.-15-Ausgaben erfolgen über die registrierten PersonalDataProvider der Fachapps.",
@@ -179,17 +169,7 @@
           "responsible_party": "ungeklärt",
           "blocking": false
         },
-        "restore_handling": {
-          "status": "PRIVACY-DECISION-REQUIRED",
-          "affected_data": "Wiederhergestellter Kalenderkontext",
-          "planned_processing": "Erneute Nutzung",
-          "missing_decision": "Restore-Bewertung",
-          "reason": "Restore-Pfade sind betrieblich zu bewerten.",
-          "technical_impact": "Keine automatische Löschung nach Restore.",
-          "privacy_preserving_alternative": "Keine zusätzlichen Kopien erzeugen.",
-          "responsible_party": "ungeklärt",
-          "blocking": false
-        }
+        "restore_handling": "Nach Restore wird die jeweilige Aufbewahrungsfrist aus dem ursprünglichen auslösenden Ereignis (z. B. tatsächliches Ende einer Freigabe) neu bewertet. Bereits abgelaufene ungesperrte Daten werden erneut zur Löschung eingeplant; unklarer oder veralteter Restore-/Prüfstatus stoppt weitere DELETE-Läufe. Eine fachliche Freigabe, Sperre oder ein sonstiger fachlicher Status wird niemals automatisch reaktiviert."
       },
       "exports_and_reports": {
         "article_15_relevance": "Keine personenbezogenen Inhalte; Art.-15-Ausgaben erfolgen über Fachapp-Provider.",
@@ -268,17 +248,7 @@
           "responsible_party": "ungeklärt",
           "blocking": false
         },
-        "restore_handling": {
-          "status": "PRIVACY-DECISION-REQUIRED",
-          "affected_data": "Wiederhergestellter Cache",
-          "planned_processing": "Erneute Nutzung",
-          "missing_decision": "Restore-Bewertung",
-          "reason": "Cache ist replizierbar.",
-          "technical_impact": "Kein Personenbezug.",
-          "privacy_preserving_alternative": "Cache verwerfen und neu abrufen.",
-          "responsible_party": "ungeklärt",
-          "blocking": false
-        }
+        "restore_handling": "Nach Restore wird die jeweilige Aufbewahrungsfrist aus dem ursprünglichen auslösenden Ereignis (z. B. tatsächliches Ende einer Freigabe) neu bewertet. Bereits abgelaufene ungesperrte Daten werden erneut zur Löschung eingeplant; unklarer oder veralteter Restore-/Prüfstatus stoppt weitere DELETE-Läufe. Eine fachliche Freigabe, Sperre oder ein sonstiger fachlicher Status wird niemals automatisch reaktiviert."
       },
       "exports_and_reports": {
         "article_15_relevance": "Nicht anwendbar; keine personenbezogenen Daten.",
@@ -349,17 +319,7 @@
           "responsible_party": "ungeklärt",
           "blocking": false
         },
-        "restore_handling": {
-          "status": "PRIVACY-DECISION-REQUIRED",
-          "affected_data": "Wiederhergestellte Berechtigungskonfiguration",
-          "planned_processing": "Erneute Nutzung",
-          "missing_decision": "Restore-Bewertung",
-          "reason": "Restore betrieblich zu bewerten.",
-          "technical_impact": "Keine automatische Löschung.",
-          "privacy_preserving_alternative": "Keine zusätzlichen Kopien.",
-          "responsible_party": "ungeklärt",
-          "blocking": false
-        }
+        "restore_handling": "Nach Restore wird die jeweilige Aufbewahrungsfrist aus dem ursprünglichen auslösenden Ereignis (z. B. tatsächliches Ende einer Freigabe) neu bewertet. Bereits abgelaufene ungesperrte Daten werden erneut zur Löschung eingeplant; unklarer oder veralteter Restore-/Prüfstatus stoppt weitere DELETE-Läufe. Eine fachliche Freigabe, Sperre oder ein sonstiger fachlicher Status wird niemals automatisch reaktiviert."
       },
       "exports_and_reports": {
         "article_15_relevance": "Keine personenbezogenen Laufzeitdaten; Art. 15 über Fachapp-Provider.",
