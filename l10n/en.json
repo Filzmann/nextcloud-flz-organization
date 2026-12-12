@@ -116,5 +116,8 @@
     "Filzmann Organisationsdienste": "Filzmann Organization Services",
     "Org config and shared contracts: GDPR-compliant, self-hosted on your own Nextcloud server": "Org config and shared contracts: GDPR-compliant, self-hosted on your own Nextcloud server"
   },
-  "pluralForm": "nplurals=2; plural=(n != 1);"
+  "pluralForm": "nplurals=2; plural=(n != 1);",
+    "Gruppe": "Group",
+    "Bitte Gruppe wählen …": "Please choose a group …",
+    "Gruppe fehlt in Nextcloud": "Group missing in Nextcloud"
 }
