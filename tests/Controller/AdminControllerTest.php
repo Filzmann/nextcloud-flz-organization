@@ -28,12 +28,25 @@ use ReflectionClass;
 $request = new class implements IRequest {
 };
 
+// IGroupManager-Fake für die Combobox-Optionen der Admin-Formulare.
+$groupManager = new class implements \OCP\IGroupManager {
+    public function getUserGroupIds(\OCP\IUser $user): array { return []; }
+    public function search(string $search = '', int $limit = -1, int $offset = 0): array {
+        return array_map(static function (string $gid): object {
+            return new class($gid) {
+                public function __construct(private string $gid) {}
+                public function getGID(): string { return $this->gid; }
+            };
+        }, ['EB', 'Buero', 'BR']);
+    }
+};
+
 $config = new FakeAppConfig();
 $organizationSettings = new OrganizationSettingsService($config);
 $calendarSettings = new CalendarContextSettingsService($config, new FakeSystemConfig());
 $authorizationSettings = new AuthorizationSettingsService($config, $organizationSettings);
 $adminService = new OrganizationAdminService($organizationSettings, $calendarSettings, $authorizationSettings);
-$controller = new AdminController($request, $adminService);
+$controller = new AdminController($request, $adminService, $groupManager);
 
 // Test 1: index liefert die Übersichtsseite der eigenen App mit Statusdaten.
 $response = $controller->index();
@@ -50,6 +63,17 @@ assertSame(
     $response->getParams()['definition'],
     'organizationForm() must pass the current organization definition to the template.'
 );
+// Combobox-Vertrag: Rollen-Gruppenzuordnung als serverseitig befüllte Combobox-Optionen.
+$groupOptions = $response->getParams()['groupOptions'] ?? null;
+assertTrue(is_array($groupOptions) && $groupOptions !== [], 'organizationForm() must pass groupOptions (Nextcloud groups) to the template.');
+$optionById = array_column($groupOptions, null, 'groupId');
+assertSame(['BR', 'Buero', 'EB'], array_slice(array_column($groupOptions, 'groupId'), 0, 3), 'Existing Nextcloud groups must be listed first, sorted.');
+assertTrue(($optionById['EB']['exists'] ?? null) === true, 'Existing groups must be marked exists=true.');
+assertTrue(isset($optionById['PFK']) && ($optionById['PFK']['exists'] ?? true) === false, 'Configured but missing groups from the definition must stay visible as disabled options.');
+$template = (string)file_get_contents(dirname(__DIR__, 2) . '/templates/admin/organization-form.php');
+assertTrue(str_contains($template, '<select name="roles[') && str_contains($template, '[groupId]"'), 'roles groupId must be a select combobox in the template.');
+assertTrue(preg_match('/<input[^>]*\[groupId\]/', $template) !== 1, 'roles groupId must not be an input (free text) in the template.');
+assertTrue(str_contains($template, '$_[' . "'groupOptions'" . ']'), 'The combobox options must be server-populated (groupOptions).');
 
 // Test 3: calendarForm liefert das Formular mit dem persisted Kontext.
 $response = $controller->calendarForm();
