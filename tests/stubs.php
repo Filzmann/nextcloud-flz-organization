@@ -147,6 +147,7 @@ namespace OCP\AppFramework\Bootstrap {
 
     interface IRegistrationContext
     {
+    public function registerCapability(string $capability): void;
         public function registerServiceAlias(string $alias, string $target): void;
 
         public function registerEventListener(string $event, string $listener, int $priority = 0): void;

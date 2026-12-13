@@ -27,6 +27,7 @@ final class Application extends App implements IBootstrap
 
     public function register(IRegistrationContext $context): void
     {
+        $context->registerCapability(\OCA\FlzOrganization\Capability\ProductFamilyCapability::class);
         $context->registerEventListener(RegisterProcessingMetadataProvidersEvent::class, FlzOrganizationProcessingMetadataProviderListener::class);
         $context->registerEventListener(
             RegisterPermissionProvidersEvent::class,
