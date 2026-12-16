@@ -2,6 +2,11 @@
 
 declare(strict_types=1);
 
+$vendorAutoload = dirname(__DIR__) . '/vendor/flz-shared/php/vendor/autoload.php';
+if (is_file($vendorAutoload)) {
+    require_once $vendorAutoload;
+}
+
 spl_autoload_register(static function (string $class): void
 {
     if ($class === 'OCA\\LocalBase\\Tests\\Support\\PhpTestRunner')

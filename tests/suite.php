@@ -24,6 +24,8 @@ $tests =
     __DIR__ . '/Organization/OrganizationPermissionPolicyTest.php',
     __DIR__ . '/Calendar/HolidayPeriodTest.php',
     __DIR__ . '/BackgroundJob/RefreshHolidayCalendarJobTest.php',
+    // Nach den Service-Tests: diese definieren den IGroupManager-Stub (nur getUserGroupIds).
+    __DIR__ . '/Organization/IdentityGroupDetectionTest.php',
 ];
 
 foreach ($tests as $test)

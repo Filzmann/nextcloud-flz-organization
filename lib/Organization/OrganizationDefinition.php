@@ -25,7 +25,10 @@ final class OrganizationDefinition {
         return array_map(static fn(array $item): self => self::get($item), $items);
     }
 
-    public static function defaults(): self {
+    /**
+     * @param array<string,string>|null $detectedIdentityGroupIds works_council_*-Schlüssel => erkannte vorhandene Gruppen-ID
+     */
+    public static function defaults(?array $detectedIdentityGroupIds = null): self {
         return self::get([
             'version' => 5,
             'teamGroupPrefix' => 'ASN-',
@@ -59,7 +62,7 @@ final class OrganizationDefinition {
                 'west' => ['groupId' => 'Bereich-West', 'label' => 'West', 'shortLabel' => 'W', 'sortOrder' => 20],
                 'south' => ['groupId' => 'Bereich-Sued', 'label' => 'Süd', 'shortLabel' => 'S', 'sortOrder' => 30],
             ],
-            'identityGroups' => self::defaultIdentityGroups(),
+            'identityGroups' => self::defaultIdentityGroups($detectedIdentityGroupIds),
             'hierarchy' => [
                 'gf_as' => ['pdl', 'bl', 'staff_hr', 'staff_qmb', 'secretariat'],
                 'gf_digi' => ['assistant_gf_digi', 'finance_lead', 'fleet_management', 'secretariat'],
@@ -402,13 +405,24 @@ final class OrganizationDefinition {
         ];
     }
 
-    /** @return array<string, array{groupId:string,label:string}> */
-    private static function defaultIdentityGroups(): array {
-        return [
+    /**
+     * @param array<string,string>|null $detectedIdentityGroupIds vorhandene Gruppen-IDs pro Identitätsschlüssel;
+     *                                                            erkannte vorhandene Gruppen gewinnen vor den Default-Namen
+     * @return array<string, array{groupId:string,label:string}>
+     */
+    private static function defaultIdentityGroups(?array $detectedIdentityGroupIds = null): array {
+        $defaults = [
             'works_council_member' => ['groupId' => 'BR-Mitglieder', 'label' => 'Betriebsratsmitglieder'],
             'works_council_chair' => ['groupId' => 'BR-Vorsitzende', 'label' => 'Betriebsratsvorsitzende'],
             'works_council_deputy' => ['groupId' => 'BR-Stellvertreter', 'label' => 'Stellvertretende Betriebsratsvorsitzende'],
         ];
+        foreach ($defaults as $key => $entry) {
+            $detected = $detectedIdentityGroupIds[$key] ?? null;
+            if (is_string($detected) && $detected !== '') {
+                $defaults[$key]['groupId'] = $detected;
+            }
+        }
+        return $defaults;
     }
 
     private static function references(mixed $values, array $known, string $label): array {
