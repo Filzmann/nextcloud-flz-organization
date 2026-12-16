@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- BR-Identitätsgruppen: Beim Erststart (nicht persistierte Definition) werden vorhandene passende Gruppen über den kanonischen `BrRoleGroupDetector` (flz_shared 0.6.0) erkannt und als Default vorgeschlagen (z. B. „Betriebsrat*“ statt „BR-*“-Duplikaten). Persistierte Definitionen bleiben unberührt. Neues Vendor-Bundle `vendor/flz-shared` (0.6.0) mit Autoload in `Application`/Test-Bootstrap. Test `tests/Organization/IdentityGroupDetectionTest.php`.
+
 ## 0.1.0 (2026-12-04) – Erstes Store-Release
 
 - Store-Auftritt: Version 0.1.0, Store-Texte de/en in `appinfo/info.xml`, Icon `img/app.svg` (Filzmann-Petrol #245b78 mit Organigramm-Glyph), Store-Screenshots `img/screenshots/`.

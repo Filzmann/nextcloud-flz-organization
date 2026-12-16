@@ -9,6 +9,8 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
 
 $context = new class implements IRegistrationContext
 {
+     public array $capabilities = [];
+     public function registerCapability(string $capability): void { $this->capabilities[] = $capability; }
     /** @var array<string, string> */
     public array $aliases = [];
 

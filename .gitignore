@@ -1,4 +1,6 @@
-/vendor/
+/vendor/*
+!/vendor/flz-shared/
+!/vendor/flz-shared/**
 /node_modules/
 /coverage/
 /.phpunit.cache/
@@ -7,3 +9,6 @@
 *.tmp
 *.bak
 
+/vendor/*
+!/vendor/flz-shared/
+!/vendor/flz-shared/**
