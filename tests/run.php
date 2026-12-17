@@ -9,6 +9,7 @@ require_once __DIR__ . '/bootstrap.php';
 $entrypoints =
 [
     __DIR__ . '/Contract/OptionalPermissionRuntimeContractTest.php',
+    __DIR__ . '/ProcessingMetadataProviderTest.php',
     __DIR__ . '/suite.php',
 ];
 

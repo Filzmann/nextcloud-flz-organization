@@ -2,17 +2,30 @@
 
 declare(strict_types=1);
 
+$vendorAutoload = dirname(__DIR__) . '/vendor/flz-shared/php/vendor/autoload.php';
+if (is_file($vendorAutoload)) {
+    require_once $vendorAutoload;
+}
+
 spl_autoload_register(static function (string $class): void
 {
     if ($class === 'OCA\\LocalBase\\Tests\\Support\\PhpTestRunner')
     {
         // Development tooling only; application runtime remains independent.
-        $runner = dirname(__DIR__, 2) . '/localbase/tests/Support/PhpTestRunner.php';
+        $runner = dirname(__DIR__, 2) . '/test-harness/Support/PhpTestRunner.php';
         if (!is_file($runner))
         {
-            throw new RuntimeException('The development-only LocalBase test runner is missing beside this repository.');
+            throw new RuntimeException('The development-only test harness (test-harness/ im Parent) is missing beside this repository.');
         }
         require_once $runner;
+        return;
+    }
+    $stubPrefix = 'OCA\\FlzDataProtection\\';
+    if (str_starts_with($class, $stubPrefix)) {
+        $stubFile = dirname(__DIR__) . '/tests/stubs/FlzDataProtection/' . str_replace('\\', '/', substr($class, strlen($stubPrefix))) . '.php';
+        if (is_file($stubFile)) {
+            require_once $stubFile;
+        }
         return;
     }
     $prefix = 'OCA\\FlzOrganization\\';

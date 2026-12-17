@@ -1,0 +1,19 @@
+{
+    "schema": 1,
+    "app_id": "flz_organization",
+    "app_namespace": "FlzOrganization",
+    "php_namespace": "OCA\\FlzOrganization\\Vendor\\Filzmann\\Shared",
+    "browser_global": "window.OCA.FlzOrganization.Shared",
+    "packages": {
+        "php": {
+            "name": "filzmann/shared-runtime",
+            "version": "0.6.0",
+            "sha256": "40c43ef207838e04197bfe3c17642c3d279ce043d8741b4ff1369ab6efcacf27"
+        },
+        "browser": {
+            "name": "@filzmann/shared-browser",
+            "version": "0.4.0",
+            "sha256": "c305ebb8d1d58eba6d66bdcacbe65ae6c2fe943dbd25948b622dc967245810b8"
+        }
+    }
+}

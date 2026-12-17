@@ -6,7 +6,9 @@ namespace OCA\FlzOrganization\Controller;
 
 use OCA\FlzOrganization\Service\OrganizationAdminService;
 use OCP\AppFramework\Controller;
+use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\TemplateResponse;
+use OCP\IGroupManager;
 use OCP\IRequest;
 
 /**
@@ -22,14 +24,39 @@ class AdminController extends Controller
     public function __construct(
         IRequest $request,
         private OrganizationAdminService $adminService,
+        private IGroupManager $groupManager,
     )
     {
         parent::__construct('flz_organization', $request);
     }
 
     /**
+     * Alle Nextcloud-Gruppen als Combobox-Optionen; konfigurierte, aber nicht mehr
+     * existierende Gruppen bleiben als deaktivierte Option sichtbar.
+     * @param array<string,mixed> $definition
+     * @return list<array{groupId:string,label:string,exists:bool}>
+     */
+    private function groupOptions(array $definition): array
+    {
+        $options = [];
+        foreach ($this->groupManager->search('', 500, 0) as $group) {
+            $gid = (string)$group->getGID();
+            $options[$gid] = ['groupId' => $gid, 'label' => $gid, 'exists' => true];
+        }
+        ksort($options);
+        foreach (($definition['roles'] ?? []) as $role) {
+            $gid = is_array($role) ? (string)($role['groupId'] ?? '') : '';
+            if ($gid !== '' && !isset($options[$gid])) {
+                $options[$gid] = ['groupId' => $gid, 'label' => $gid, 'exists' => false];
+            }
+        }
+        return array_values($options);
+    }
+
+    /**
      * Zeigt die Admin-Übersichtsseite an.
      */
+    #[NoCSRFRequired]
     public function index(): TemplateResponse
     {
         $status = $this->adminService->getConfigurationStatus();
@@ -47,6 +74,7 @@ class AdminController extends Controller
     /**
      * Zeigt das Formular für die Organisationsdefinition an.
      */
+    #[NoCSRFRequired]
     public function organizationForm(): TemplateResponse
     {
         $definition = $this->adminService->getOrganizationDefinition();
@@ -56,6 +84,7 @@ class AdminController extends Controller
             'admin/organization-form',
             [
                 'definition' => $definition->toArray(),
+                'groupOptions' => $this->groupOptions($definition->toArray()),
             ],
             TemplateResponse::RENDER_AS_GUEST
         );
@@ -76,6 +105,7 @@ class AdminController extends Controller
                 [
                     'definition' => $data,
                     'errors' => $result['errors'],
+                    'groupOptions' => $this->groupOptions(is_array($data) ? $data : []),
                 ],
                 TemplateResponse::RENDER_AS_GUEST
             );
@@ -87,6 +117,7 @@ class AdminController extends Controller
             [
                 'definition' => $result['definition']->toArray(),
                 'saved' => true,
+                'groupOptions' => $this->groupOptions($result['definition']->toArray()),
             ],
             TemplateResponse::RENDER_AS_GUEST
         );
@@ -95,6 +126,7 @@ class AdminController extends Controller
     /**
      * Zeigt das Formular für den Kalenderkontext an.
      */
+    #[NoCSRFRequired]
     public function calendarForm(): TemplateResponse
     {
         $context = $this->adminService->getCalendarContext();

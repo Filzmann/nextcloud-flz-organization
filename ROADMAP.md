@@ -15,3 +15,10 @@
 - Decide public App Store suitability and maintainer governance before any
   publication.
 
+## Marktanalyse 2026-12-06 (Quelle: Parent docs/market-analysis/, siehe roadmap-empfehlungen.md, produkte/flz_organization.md, review-2026-12-06.md)
+
+### MKT-ORG-02 – Suite-Pflicht-Provider weiter pflegen (FR-02)
+
+- Aufgabe: Als Suite-Pflicht-Provider (öffentliche V1-Verträge, fail-closed) weiter pflegen; FR-02 (kleinste öffentliche V1-Grenzen, Aktivierungs-/Versionshandshake) aus dem systemweiten Zukunftsplan weiter umsetzen.
+- Begründung: flz_organization ist als öffentlicher V1-Provider Kern des geplanten Compliance-Bundles für Behörden/KMU (Parent `docs/market-analysis/roadmap-empfehlungen.md`, `docs/market-analysis/produkte/flz_organization.md`).
+- Status: offen

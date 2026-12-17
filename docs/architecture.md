@@ -64,6 +64,11 @@ consumer or provider creates them; this app registers no listener that
 collects or persists such values. The data-owning listener app remains
 responsible for its own processing catalog and privacy provider.
 
+The app does publish its configuration processing inventory through the
+optional `ProcessingMetadataProvider`. Its canonical source is
+`resources/privacy-processing.json`; this static catalog does not contain
+subject records or establish a PersonalDataProvider requirement by itself.
+
 The administration surface uses Nextcloud's native administrator check on
 every route and keeps the framework's default CSRF check on writes. Its empty
 `PermissionProvider` documents that the app grants no user-configurable actor

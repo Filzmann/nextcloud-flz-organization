@@ -57,7 +57,7 @@ PHP);
             file($coverageLog, FILE_IGNORE_NEW_LINES),
         )
         : [];
-    assertSame(2, count($coverageCommands), 'Coverage must instrument both the isolated contract and the main suite.');
+    assertSame(3, count($coverageCommands), 'Coverage must instrument both isolated provider entries and the main suite.');
     $coverageScripts = [];
     foreach ($coverageCommands as $coverageCommand)
     {
@@ -68,11 +68,12 @@ PHP);
         $coverageScripts[] = file_get_contents($coverageCommand[array_key_last($coverageCommand)]);
     }
     assertTrue(str_contains($coverageScripts[0], '/Contract/OptionalPermissionRuntimeContractTest.php'), 'Isolated provider bootstrap must be measured separately.');
-    assertTrue(str_contains($coverageScripts[1], '/suite.php'), 'Main application suite must be measured.');
+    assertTrue(str_contains($coverageScripts[1], '/ProcessingMetadataProviderTest.php'), 'Isolated processing provider must be measured.');
+    assertTrue(str_contains($coverageScripts[2], '/suite.php'), 'Main application suite must be measured.');
 
     $coverageEnvironment['PHP_COVERAGE_COMMAND'] = $coverageFixture . '/missing-tool';
     assertTrue($runCoverageProbe($coverageEnvironment) !== 0, 'Missing configured coverage tooling must fail instead of silently running unmeasured tests.');
-    assertSame(2, count(file($coverageLog)), 'Rejected coverage tooling must not execute test commands.');
+    assertSame(3, count(file($coverageLog)), 'Rejected coverage tooling must not execute test commands.');
 }
 finally
 {

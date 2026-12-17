@@ -2,6 +2,29 @@
 
 ## Unreleased
 
+- BR-Identitätsgruppen: Beim Erststart (nicht persistierte Definition) werden vorhandene passende Gruppen über den kanonischen `BrRoleGroupDetector` (flz_shared 0.6.0) erkannt und als Default vorgeschlagen (z. B. „Betriebsrat*“ statt „BR-*“-Duplikaten). Persistierte Definitionen bleiben unberührt. Neues Vendor-Bundle `vendor/flz-shared` (0.6.0) mit Autoload in `Application`/Test-Bootstrap. Test `tests/Organization/IdentityGroupDetectionTest.php`.
+
+## 0.1.0 (2026-12-04) – Erstes Store-Release
+
+- Store-Auftritt: Version 0.1.0, Store-Texte de/en in `appinfo/info.xml`, Icon `img/app.svg` (Filzmann-Petrol #245b78 mit Organigramm-Glyph), Store-Screenshots `img/screenshots/`.
+- Handbuch V1 neu aufgebaut: `docs/manual/HANDBUCH.md` + `screenshots.tsv` + Screenshots (ausschließlich synthetische Demo-Daten, aufgenommen auf der Clean-Instanz).
+- Admin-Bereich serverseitig geprüft: Nicht-Admins erhalten HTTP 403 (GET und POST), Gäste 401; Navigation ist keine Berechtigungsquelle.
+- Runtime-Matrix auf NC 35 dokumentiert (`docs/runtime-matrix-test.md`): disable/enable/upgrade, remove+reinstall-Zyklus, Seed-Guard; Finding: Job-Row nach Fresh-Enable sowie app:remove-Bind-Mount-Hazard.
+- Test-Suite: 14 PHP-Testdateien (inkl. neuer Execution-Tests für HolidayCalendarService-Cache-Lebenszyklus und OrganizationAdminService-Fehlerpfade) + JS-Verhaltenstests grün; Line-Coverage 86,20 % (918/1065, Xdebug+phpcov).
+
+## Unreleased
+
+- Store-Release 0.1.0 live (2026-12-08): Zertifikats-PR #1543 gemerged, App registriert (HTTP 201); erster Release-POST 400 (Store-XSD: navigations/scripts/styles) → info.xml-Fix `5154c26`, Kandidat neu signiert (SHA-256 `ab100b41…a978`), GitHub-Asset v0.1.0 ersetzt, POST HTTP 201; Store-Seite listet 0.1.0. Ab jetzt Production (ADR 0005). MKT-ORG-01 erledigt.
+
+- Store-Readiness 2026-12-08: Zertifikats-PR #1543 gemerged (13:28:53Z), crt verifiziert; Kandidat `nc35-rc20261208-01` aus HEAD `38dfd87` in DDEV signiert und sha512-verifiziert inkl. Negativtest — signiertes Archiv `dist/flz_organization-store-nc35-rc20261208-01-signed.tar.gz` (SHA-256 `f9808dad…ff8ff`, 98 Dateien). Verbleibend: App-Registrierung + Store-Upload (Simon). Details in `docs/store-readiness.md`.
+- Store-Readiness: Kandidat `nc35-rc20261207-01` aus HEAD `6049445` gebaut (Gate exit 0, SHA-256 `7034ffff…780da`, signierfertig). Zertifikats-PR #1543: angeforderte Änderungen adressiert (AI-Offenlegung im PR-Template, DCO grün) — wartet auf Merge; danach crt holen + DDEV-Signierung + Store-Upload (Delivery-Ereignis Simon). Details in `docs/store-readiness.md`.
+
+- Clarified that the existing configuration ProcessingMetadataProvider remains
+  applicable while no app-owned subject records require a PersonalDataProvider.
+- Corrected its catalog's configuration-access projection to the native
+  administrator boundary and included the existing processing test in the
+  isolated local runner after repairing its bootstrap path.
+
 - L10N-Migration (ZM-06): Kataloge `l10n/de.*` + `l10n/en_GB.*` (englische Quelltexte), `tests/Ui/L10nCatalogContractTest.php`, `docs/l10n-inventory.md`.
 
 - Provider for the public flz_kapazitaet V1 contract `AssistantContextQueryEvent`: new `Listener/AssistantContextListener` answers with the ASN team in the logged-in user's office (team + assistants from the public flzplaner V1 catalog `AcuteShiftCatalogProvider::teamsForBureaux` for the user's areas via the organization definition), fail-closed without session/valid definition/area/planer. Registered in `Application::register` (fires only when flz_kapazitaet is installed). New `Service/PlanerTeamCatalogGateway` wraps the planer catalog read-only. Test: `tests/Service/AssistantContextListenerTest.php` (provider + fail-closed cases).
@@ -38,6 +61,8 @@
 - Added comprehensive unit and integration tests for new components.
 - Added runtime matrix test documentation for DI, background-job, deactivation,
   removal, and reinstall scenarios.
+
+- info.xml: Marketing-Positionierung (DSGVO/Self-Hosted/AGPL, Filzmann-Brand) in name/summary/description; website/bugs-URL ergänzt; l10n-Kataloge synchronisiert.
 
 ## 0.1.0-dev.2 - 2026-11-07
 

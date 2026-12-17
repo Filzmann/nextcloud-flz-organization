@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace OCA\FlzOrganization\AppInfo;
 
+use OCA\FlzDataProtection\PublicApi\V1\RegisterProcessingMetadataProvidersEvent;
+use OCA\FlzOrganization\Privacy\FlzOrganizationProcessingMetadataProviderListener;
+
 use OCA\FlzKapazitaet\PublicApi\V1\AssistantContextQueryEvent;
 use OCA\FlzOrganization\Listener\AssistantContextListener;
 use OCA\FlzOrganization\Permission\PermissionProviderListener;
@@ -19,11 +22,17 @@ final class Application extends App implements IBootstrap
 
     public function __construct(array $urlParams = [])
     {
+        $vendorAutoload = dirname(__DIR__, 2) . '/vendor/flz-shared/php/vendor/autoload.php';
+        if (is_file($vendorAutoload)) {
+            require_once $vendorAutoload;
+        }
         parent::__construct(self::APP_ID, $urlParams);
     }
 
     public function register(IRegistrationContext $context): void
     {
+        $context->registerCapability(\OCA\FlzOrganization\Capability\ProductFamilyCapability::class);
+        $context->registerEventListener(RegisterProcessingMetadataProvidersEvent::class, FlzOrganizationProcessingMetadataProviderListener::class);
         $context->registerEventListener(
             RegisterPermissionProvidersEvent::class,
             PermissionProviderListener::class,

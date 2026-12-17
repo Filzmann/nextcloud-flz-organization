@@ -11,14 +11,21 @@ $tests =
     __DIR__ . '/Contract/PhpCoverageRunnerContractTest.php',
     __DIR__ . '/Contract/PublicApiV1ContractTest.php',
     __DIR__ . '/Contract/AdminRouteSecurityContractTest.php',
+    __DIR__ . '/Organization/OrganizationDefinitionContractTest.php',
     __DIR__ . '/Service/OrganizationRuntimeTest.php',
     __DIR__ . '/Service/CalendarRuntimeTest.php',
     __DIR__ . '/Service/OrganizationAdminServiceTest.php',
+    __DIR__ . '/Service/OrganizationAdminServiceErrorPathsTest.php',
+    __DIR__ . '/Calendar/HolidayCalendarServiceExecutionTest.php',
     __DIR__ . '/Service/AssistantContextListenerTest.php',
     __DIR__ . '/Integration/ApplicationIntegrationTest.php',
     __DIR__ . '/Permission/PermissionProviderTest.php',
     __DIR__ . '/Controller/AdminControllerTest.php',
+    __DIR__ . '/Organization/OrganizationPermissionPolicyTest.php',
+    __DIR__ . '/Calendar/HolidayPeriodTest.php',
     __DIR__ . '/BackgroundJob/RefreshHolidayCalendarJobTest.php',
+    // Nach den Service-Tests: diese definieren den IGroupManager-Stub (nur getUserGroupIds).
+    __DIR__ . '/Organization/IdentityGroupDetectionTest.php',
 ];
 
 foreach ($tests as $test)
