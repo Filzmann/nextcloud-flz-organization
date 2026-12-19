@@ -10,9 +10,18 @@ use OCA\FlzOrganization\Controller\AdminController;
 use OCA\FlzOrganization\Organization\AuthorizationSettingsService;
 use OCA\FlzOrganization\Organization\OrganizationDefinition;
 use OCA\FlzOrganization\Organization\OrganizationSettingsService;
+use OCA\FlzOrganization\Service\DemoContentToggleService;
 use OCA\FlzOrganization\Service\OrganizationAdminService;
+use OCA\FlzOrganization\Service\OrganizationDemoPackService;
 use OCA\FlzOrganization\Tests\FakeAppConfig;
 use OCA\FlzOrganization\Tests\FakeSystemConfig;
+use OCA\FlzOrganization\Tests\FakeTimeFactory;
+use OCA\FlzOrganization\Tests\FakeUser;
+use OCA\FlzOrganization\Tests\FakeUserManager;
+use OCA\FlzOrganization\Tests\FakeUserSession;
+use OCA\FlzOrganization\Tests\RecordingEventDispatcher;
+use OCA\FlzOrganization\Tests\RecordingLogger;
+use OCA\FlzOrganization\Vendor\Filzmann\Shared\Service\DemoAccountProvisioningService;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\IRequest;
 use ReflectionClass;
@@ -29,24 +38,27 @@ $request = new class implements IRequest {
 };
 
 // IGroupManager-Fake für die Combobox-Optionen der Admin-Formulare.
-$groupManager = new class implements \OCP\IGroupManager {
-    public function getUserGroupIds(\OCP\IUser $user): array { return []; }
-    public function search(string $search = '', int $limit = -1, int $offset = 0): array {
-        return array_map(static function (string $gid): object {
-            return new class($gid) {
-                public function __construct(private string $gid) {}
-                public function getGID(): string { return $this->gid; }
-            };
-        }, ['EB', 'Buero', 'BR']);
-    }
-};
+$groupManager = new \OCA\FlzOrganization\Tests\FakeGroupManager(['EB', 'Buero', 'BR']);
 
 $config = new FakeAppConfig();
 $organizationSettings = new OrganizationSettingsService($config);
 $calendarSettings = new CalendarContextSettingsService($config, new FakeSystemConfig());
 $authorizationSettings = new AuthorizationSettingsService($config, $organizationSettings);
 $adminService = new OrganizationAdminService($organizationSettings, $calendarSettings, $authorizationSettings);
-$controller = new AdminController($request, $adminService, $groupManager);
+$toggleService = new DemoContentToggleService(
+    new FakeUserSession(new FakeUser('admin-test')),
+    $groupManager,
+    new RecordingEventDispatcher(),
+    $config,
+    new RecordingLogger(),
+    new FakeTimeFactory(),
+);
+$demoPack = new OrganizationDemoPackService(
+    new DemoAccountProvisioningService(new FakeUserManager(), $groupManager, $config),
+    $organizationSettings,
+    $config,
+);
+$controller = new AdminController($request, $adminService, $groupManager, $toggleService, $demoPack);
 
 // Test 1: index liefert die Übersichtsseite der eigenen App mit Statusdaten.
 $response = $controller->index();
@@ -54,6 +66,10 @@ assertTrue($response instanceof TemplateResponse, 'index() must return a Templat
 assertSame('flz_organization', $response->getApp(), 'index() must render in the flz_organization app.');
 assertSame('admin/index', $response->getTemplateName(), 'index() must use the admin/index template.');
 assertTrue(isset($response->getParams()['status']['organization']), 'index() must pass the configuration status to the template.');
+assertSame(false, $response->getParams()['demoContent']['active'] ?? null, 'index() must pass the systemwide demo-content state (default inactive).');
+assertSame(false, $response->getParams()['demoContent']['canToggle'] ?? null, 'index() must pass canToggle=false for a non-DPO actor.');
+assertSame('Datenschutzbeauftragte', $response->getParams()['demoContent']['group'] ?? null, 'index() must pass the DPO group name.');
+assertSame(false, $response->getParams()['demoPack']['active'] ?? null, 'index() must pass the own demo-pack state.');
 
 // Test 2: organizationForm liefert das Formular mit der persisted Definition.
 $response = $controller->organizationForm();

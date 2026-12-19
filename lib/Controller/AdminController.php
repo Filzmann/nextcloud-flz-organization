@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace OCA\FlzOrganization\Controller;
 
+use OCA\FlzOrganization\Service\DemoContentToggleService;
 use OCA\FlzOrganization\Service\OrganizationAdminService;
+use OCA\FlzOrganization\Service\OrganizationDemoPackService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\TemplateResponse;
@@ -25,6 +27,8 @@ class AdminController extends Controller
         IRequest $request,
         private OrganizationAdminService $adminService,
         private IGroupManager $groupManager,
+        private DemoContentToggleService $demoContentToggle,
+        private OrganizationDemoPackService $demoPack,
     )
     {
         parent::__construct('flz_organization', $request);
@@ -66,6 +70,15 @@ class AdminController extends Controller
             'admin/index',
             [
                 'status' => $status,
+                // Demo-Content (DC-01): UI-Hinweis nur — die Autorisierung erfolgt serverseitig bei jeder Aktion.
+                'demoContent' => [
+                    'active' => $this->demoContentToggle->isActive(),
+                    'canToggle' => $this->demoContentToggle->isCurrentUserPrivacyOfficer(),
+                    'group' => DemoContentToggleService::DPO_GROUP,
+                ],
+                'demoPack' => [
+                    'active' => $this->demoPack->isActive(),
+                ],
             ],
             TemplateResponse::RENDER_AS_GUEST
         );

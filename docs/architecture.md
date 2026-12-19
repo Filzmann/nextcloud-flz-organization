@@ -79,6 +79,38 @@ access decisions and permission providers. Privacy and permission-provider
 coverage must be reevaluated when the app gains user endpoints, membership
 data, personal configuration, or an app-local actor scope.
 
+## Demo content (DC-01)
+
+The admin area of this app owns the central collective demo-content switch
+(system-wide, DC-01, corrected 2026-12-19: here, not in flz_data_protection).
+`DemoContentToggleService` re-checks on every action that the acting user is a
+member of the native group `Datenschutzbeauftragte` (deny by default,
+fail-closed even on backend errors) and switches exclusively via
+`IEventDispatcher->dispatchTyped(new DemoContentStateChangedEvent($active))`
+from the bundled flz_shared contract; it never writes foreign apps' tables,
+AppConfig or files (ADR 0002). The own switch state lives in the app-owned
+AppConfig key `demo_content_systemwide_active`; every successful change writes
+an audit entry (actor, timestamp, target state) through the native
+`LoggerInterface` with structured context — no DB migration. The write endpoint
+(`demo_content_admin#setState`, POST, CSRF-protected, only real booleans
+accepted) and the read endpoint (`demo_content_admin#state`) are authorized
+server-side by DPO membership alone; the routes therefore carry no admin
+requirement.
+
+The app's own demo pack (`OrganizationDemoPackService`,
+`DemoContentPackInterface`, pack id `flz_organization-demo`) seeds a synthetic
+demo organization definition plus the demo accounts `flz-demo-organization-*`
+through the shared suite demo-account registry
+(`DemoAccountProvisioningService`). It is triggered by the admin UI
+(`DemoAdminController` install/cleanup with server-side admin check, CSRF and
+`confirmed === true`) and by the occ commands `flz_organization:demo:seed` /
+`flz_organization:demo:cleanup`. `DemoContentStateChangedListener` maps the
+shared event 1:1 onto the app-owned AppConfig key `demo_content_active`.
+install() backs up a previously persisted organization definition under the
+own backup key and cleanup() restores it byte-identically (or removes the
+definition if none existed); only app-owned data and registry-owned demo
+accounts/groups are touched.
+
 ## Release and rollback
 
 There is no LocalBase runtime or packaging dependency. A rollback during the

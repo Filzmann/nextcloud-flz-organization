@@ -43,5 +43,35 @@ return [
                 'admin' => 'true',
             ],
         ],
+        // Demo-Content-Steuerung (DC-01): Autorisierung läuft serverseitig bei jeder
+        // Aktion gegen die Gruppe 'Datenschutzbeauftragte' (deny by default) — die
+        // Routen tragen daher bewusst KEIN admin-Requirement.
+        [
+            'name' => 'demo_content_admin#state',
+            'url' => '/admin/demo-content',
+            'verb' => 'GET',
+        ],
+        [
+            'name' => 'demo_content_admin#setState',
+            'url' => '/admin/demo-content/state',
+            'verb' => 'POST',
+        ],
+        // Eigener Demo-Pack (DC-01): Admin-Routen wie die bestehenden Admin-Routen dieser App.
+        [
+            'name' => 'demo_admin#install',
+            'url' => '/admin/demo-pack/install',
+            'verb' => 'POST',
+            'requirements' => [
+                'admin' => 'true',
+            ],
+        ],
+        [
+            'name' => 'demo_admin#cleanup',
+            'url' => '/admin/demo-pack/cleanup',
+            'verb' => 'POST',
+            'requirements' => [
+                'admin' => 'true',
+            ],
+        ],
     ],
 ];

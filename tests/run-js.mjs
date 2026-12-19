@@ -20,3 +20,6 @@ process.stdout.write('OK (no LocalBase browser runtime dependency)\n')
 // unveränderten Produktivcode per node:vm und löst die registrierten
 // Handler über echte Events aus.
 await import('./js-admin-behavior.test.mjs')
+
+// Verhaltenstests für js/admin-demo.js (Demo-Content-Steuerung DC-01).
+await import('./js-admin-demo-behavior.test.mjs')

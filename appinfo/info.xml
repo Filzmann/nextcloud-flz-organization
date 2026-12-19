@@ -53,6 +53,10 @@ Bestandteil der Filzmann Full Suite für Nextcloud (Open Source, AGPL).</descrip
     <background-jobs>
         <job>OCA\FlzOrganization\BackgroundJob\RefreshHolidayCalendarJob</job>
     </background-jobs>
+    <commands>
+        <command>OCA\FlzOrganization\Command\SeedDemoCommand</command>
+        <command>OCA\FlzOrganization\Command\CleanupDemoCommand</command>
+    </commands>
     <navigations>
         <navigation role="admin">
             <name>Organisationsdienste</name>

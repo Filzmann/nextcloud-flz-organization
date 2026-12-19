@@ -8,12 +8,12 @@
         "php": {
             "name": "filzmann/shared-runtime",
             "version": "0.9.3",
-            "sha256": "15103c0879dfab918d6bbd37ddf78fc2af488e7360bff3277a2323ea47cf8a38"
+            "sha256": "7c6a35a53f55b4d267f0783c76ec0af9c3a9f4e4fe43cc5cf74a0df3f9a6e441"
         },
         "browser": {
             "name": "@filzmann/shared-browser",
-            "version": "0.5.0",
-            "sha256": "602fcaf9d3977ac2b969834d651d851b095e69abf25c50cd8b36986eb68e2cb6"
+            "version": "0.7.0",
+            "sha256": "239f82dc0c63cc00847f4e896bb75f1419dd267cb0a6771ad9faf225b54afaa7"
         }
     }
 }

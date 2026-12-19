@@ -206,3 +206,65 @@
 .role-card input[type="number"] {
     max-width: 100%;
 }
+
+/* Demo-Content (DC-01): Schalter und Demo-Pack im Adminbereich */
+.flz-org-demo-content,
+.flz-org-demo-pack {
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+.flz-org-demo-switch-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 10px 0;
+}
+
+.flz-org-demo-switch-row input[type="checkbox"][role="switch"] {
+    width: 44px;
+    height: 24px;
+    accent-color: #1e6fb8;
+}
+
+.flz-org-demo-hint {
+    color: #666;
+    font-size: 0.9em;
+}
+
+.flz-org-demo-status {
+    font-weight: bold;
+}
+
+.flz-org-demo-notice:not([hidden]) {
+    color: #721c24;
+    background: #f8d7da;
+    border: 1px solid #f5c6cb;
+    border-radius: 4px;
+    padding: 8px 12px;
+}
+
+.flz-org-demo-confirm {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-right: 10px;
+}
+
+/* Sichtbarer Tastatur-Fokus für alle neuen Bedienelemente */
+.flz-org-demo-content input:focus-visible,
+.flz-org-demo-content label:focus-within,
+.flz-org-demo-pack input:focus-visible,
+.flz-org-demo-pack button:focus-visible {
+    outline: 3px solid #1e6fb8;
+    outline-offset: 2px;
+    border-radius: 4px;
+}
+
+.flz-org-demo-pack button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}

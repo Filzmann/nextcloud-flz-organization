@@ -9,10 +9,59 @@ namespace OCP {
     interface IAppConfig {
         public function getValueString(string $appId, string $key, string $default = '', bool $lazy = false): string;
         public function setValueString(string $appId, string $key, string $value, bool $lazy = false, int $sensitive = 0): bool;
+        public function getValueBool(string $appId, string $key, bool $default = false, bool $lazy = false): bool;
+        public function setValueBool(string $appId, string $key, bool $value, bool $lazy = false): bool;
+        public function deleteKey(string $appId, string $key): bool;
     }
 
     interface IConfig {
         public function getSystemValueString(string $key, string $default = ''): string;
+    }
+
+    interface IL10N {
+        public function t(string $text, array $parameters = []): string;
+    }
+
+    interface IUser {
+        public function getUID(): string;
+        public function getBackendClassName(): ?string;
+        public function canChangePassword(): bool;
+        public function canChangeDisplayName(): bool;
+        public function setPassword(string $password): bool;
+        public function setDisplayName(string $displayName): bool;
+        public function delete(): bool;
+    }
+
+    interface IUserSession {
+        public function getUser(): ?IUser;
+    }
+
+    interface IUserManager {
+        public function get(string $uid): ?IUser;
+        public function createUser(string $uid, string $password): ?IUser;
+    }
+
+    interface IGroup {
+        public function getGID(): string;
+        public function canAddUser(): bool;
+        public function canRemoveUser(): bool;
+        public function addUser(IUser $user): void;
+        public function removeUser(IUser $user): void;
+        public function inGroup(IUser $user): bool;
+        /** @return list<IUser> */
+        public function getUsers(): array;
+        public function delete(): bool;
+    }
+
+    interface IGroupManager {
+        /** @return list<IGroup> */
+        public function search(string $search = '', ?int $limit = null, ?int $offset = null): array;
+        public function groupExists(string $gid): bool;
+        /** @return list<string> */
+        public function getUserGroupIds(IUser $user): array;
+        public function get(string $gid): ?IGroup;
+        public function createGroup(string $gid): ?IGroup;
+        public function isAdmin(string $uid): bool;
     }
 }
 
@@ -39,6 +88,16 @@ namespace OCP\AppFramework\Utility {
     interface ITimeFactory { public function getTime(): int; }
 }
 
+namespace OCP\AppFramework\Http\Attribute {
+    #[\Attribute(\Attribute::TARGET_METHOD)]
+    final class NoCSRFRequired {
+    }
+
+    #[\Attribute(\Attribute::TARGET_METHOD)]
+    final class NoAdminRequired {
+    }
+}
+
 namespace OCP\AppFramework {
     class App
     {
@@ -58,7 +117,27 @@ namespace OCP\AppFramework {
     }
 }
 
+namespace OCP\AppFramework {
+    final class Http {
+        public const STATUS_OK = 200;
+        public const STATUS_BAD_REQUEST = 400;
+        public const STATUS_FORBIDDEN = 403;
+        public const STATUS_INTERNAL_SERVER_ERROR = 500;
+    }
+}
+
 namespace OCP\AppFramework\Http {
+    class JSONResponse {
+        public function __construct(
+            private array $data = [],
+            private int $status = \OCP\AppFramework\Http::STATUS_OK,
+        ) {
+        }
+
+        public function getData(): array { return $this->data; }
+        public function getStatus(): int { return $this->status; }
+    }
+
     class TemplateResponse
     {
         public const RENDER_AS_GUEST = 'guest';
