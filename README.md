@@ -29,13 +29,13 @@ suite when both `PHP_COVERAGE_COMMAND` and `PHP_COVERAGE_OUTPUT_DIR` are set.
 PHPCOV includes all `lib/` files, including files the tests never execute.
 
 ```bash
-PHP_COVERAGE_COMMAND="$(pwd)/../localbase/tests/coverage/vendor/bin/phpcov" \
+PHP_COVERAGE_COMMAND="$(pwd)/../test-harness/coverage/vendor/bin/phpcov" \
 PHP_COVERAGE_OUTPUT_DIR="/tmp/flz-organization-php-coverage" \
 XDEBUG_MODE=coverage php tests/run.php
-php ../localbase/tests/coverage/merge-clover.php \
+php ../test-harness/coverage/merge-clover.php \
   flz_organization /tmp/flz-organization-php-coverage 67.79
 
-../localbase/tests/coverage/node_modules/.bin/c8 \
+../test-harness/coverage/node_modules/.bin/c8 \
   --all '--include=js/**/*.js' --check-coverage --lines=100.00 \
   node tests/run-js.mjs
 ```
