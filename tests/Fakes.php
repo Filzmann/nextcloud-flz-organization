@@ -100,6 +100,19 @@ final class RecordingEventDispatcher implements \OCP\EventDispatcher\IEventDispa
     }
 }
 
+/** Event-Dispatcher mit echten Listener-Callbacks für Contract-Tests (fail-closed ohne Listener vs. aktiver Provider). */
+final class ListenerEventDispatcher implements \OCP\EventDispatcher\IEventDispatcher {
+    /** @var list<callable(object):void> */
+    public array $listeners = [];
+
+    public function dispatchTyped(\OCP\EventDispatcher\Event $event): \OCP\EventDispatcher\Event {
+        foreach ($this->listeners as $listener) {
+            $listener($event);
+        }
+        return $event;
+    }
+}
+
 final class FakeTimeFactory implements \OCP\AppFramework\Utility\ITimeFactory {
     public function __construct(private int $time = 1768608000) {}
     public function getTime(): int { return $this->time; }

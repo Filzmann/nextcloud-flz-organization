@@ -13,11 +13,15 @@ use OCP\EventDispatcher\Event;
  * Vertrag: Ohne Listener bleibt die Abfrage leer. Verfügbarkeit erweitert niemals Lese- oder Schreibrechte.
  */
 final class IntegrationCapabilityQueryEvent extends Event {
+    public const CONTRACT_VERSION = '1.0';
+
     /** @var array<string,true> */
     private array $requested;
 
     /** @var array<string,array<string,true>> */
     private array $providers = [];
+
+    public function contractVersion(): string { return self::CONTRACT_VERSION; }
 
     /** @param list<string> $capabilities */
     public function __construct(array $capabilities) {
