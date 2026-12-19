@@ -134,6 +134,8 @@
     "Keine Berechtigung: Nur Mitglieder der Gruppe „Datenschutzbeauftragte“ dürfen den Demo-Content systemweit umschalten.": "No permission: only members of the “Datenschutzbeauftragte” group may switch the demo content system-wide.",
     "Der Zielzustand muss ein Boolean sein (true oder false).": "The target state must be a boolean (true or false).",
     "Der Demo-Content konnte nicht umgeschaltet werden.": "The demo content could not be switched.",
+    "Der Verarbeitungsmetadaten-Katalog ist nicht verfügbar.": "The processing metadata catalogue is not available.",
+    "Der Verarbeitungsmetadaten-Katalog ist ungültig.": "The processing metadata catalogue is invalid.",
     "Das Demo-Pack konnte nicht verarbeitet werden.": "The demo pack could not be processed.",
     "Die Installation muss ausdrücklich bestätigt werden.": "The installation must be explicitly confirmed.",
     "Die Bereinigung muss ausdrücklich bestätigt werden.": "The cleanup must be explicitly confirmed.",
