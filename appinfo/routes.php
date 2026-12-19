@@ -44,8 +44,9 @@ return [
             ],
         ],
         // Demo-Content-Steuerung (DC-01): Autorisierung läuft serverseitig bei jeder
-        // Aktion gegen die Gruppe 'Datenschutzbeauftragte' (deny by default) — die
-        // Routen tragen daher bewusst KEIN admin-Requirement.
+        // Aktion über canToggle() — DPO-Mitglied ODER (Gruppe 'Datenschutzbeauftragte'
+        // fehlt/leer UND nativer Admin); deny by default. Die Routen tragen daher
+        // bewusst KEIN admin-Requirement.
         [
             'name' => 'demo_content_admin#state',
             'url' => '/admin/demo-content',

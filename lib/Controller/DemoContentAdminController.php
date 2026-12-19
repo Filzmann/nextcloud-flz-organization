@@ -15,8 +15,9 @@ use OCP\IRequest;
 /**
  * Zentrale kollektive Demo-Content-Steuerung (DC-01) im Adminbereich von flz_organization.
  *
- * Autorisierung läuft serverseitig bei JEDER Aktion gegen die native Gruppe
- * 'Datenschutzbeauftragte' (deny by default, fail-closed — siehe DemoContentToggleService);
+ * Autorisierung läuft serverseitig bei JEDER Aktion über DemoContentToggleService::canToggle()
+ * (DPO-Mitglied ODER — solange die Gruppe 'Datenschutzbeauftragte' fehlt/leer ist — nativer
+ * Nextcloud-Admin; deny by default, fail-closed — siehe DemoContentToggleService);
  * die Routen tragen daher bewusst kein admin-Requirement. Schreibend ist nur setState();
  * CSRF-Schutz bleibt aktiv (kein NoCSRFRequired). Die Umschaltung erfolgt ausschließlich
  * über das gemeinsame DemoContentStateChangedEvent.
@@ -39,11 +40,12 @@ final class DemoContentAdminController extends Controller
     }
 
     /**
-     * Liefert den aktuellen systemweiten Demo-Content-Status (nur für DPOs).
+     * Liefert den aktuellen systemweiten Demo-Content-Status (nur für umschaltberechtigte
+     * User: DPO-Mitglieder ODER Admin, solange kein DPO existiert).
      */
     public function state(): JSONResponse
     {
-        if (!$this->toggleService->isCurrentUserPrivacyOfficer()) {
+        if (!$this->toggleService->canCurrentUserToggle()) {
             return new JSONResponse(['error' => $this->t('Keine Berechtigung.')], Http::STATUS_FORBIDDEN);
         }
         return new JSONResponse([

@@ -21,9 +21,13 @@ use Throwable;
  * Zentrale kollektive Demo-Content-Steuerung (DC-01, Korrektur Simon 19.12.2026: Adminbereich
  * von flz_organization, nicht flz_data_protection).
  *
- * Vertrag: Jede Aktion prüft serverseitig ERNEUT, dass der schaltende User Mitglied der
- * nativen Gruppe 'Datenschutzbeauftragte' ist — deny by default, fail-closed auch bei
- * Backend-Fehlern (jede Gruppenprüfung ist gegen Throwable abgesichert). Die Umschaltung
+ * Vertrag: Jede Aktion prüft serverseitig ERNEUT canToggle(uid) des schaltenden Users —
+ * deny by default, fail-closed auch bei Backend-Fehlern (jede Gruppenprüfung ist gegen
+ * Throwable abgesichert). canToggle(uid) ist genau dann true, wenn uid Mitglied der
+ * nativen Gruppe 'Datenschutzbeauftragte' ist ODER die Gruppe fehlt/leer ist UND uid
+ * nativer Nextcloud-Admin ist (IGroupManager->isAdmin): Solange KEIN DPO existiert, darf
+ * der Admin nicht ausgesperrt werden; sobald die DPO-Gruppe mindestens ein Mitglied hat,
+ * genügt Admin allein nicht mehr (Regel Simon 19.12.2026). Die Umschaltung
  * erfolgt AUSSCHLIESSLICH über IEventDispatcher->dispatchTyped(new DemoContentStateChangedEvent($active));
  * dieses App verändert niemals Tabellen/AppConfig/Dateien fremder Fachapps direkt (ADR 0002).
  * Der eigene Schalterstand liegt im app-eigenen AppConfig-Key SYSTEMWIDE_ACTIVE_KEY; jeder
@@ -84,6 +88,60 @@ final class DemoContentToggleService {
         return $this->isPrivacyOfficer($this->userSession->getUser());
     }
 
+    /**
+     * Prüft, ob die native DPO-Gruppe existiert und mindestens ein Mitglied hat.
+     * Fail-closed: Backend-Fehler liefern true (im Zweifel die restriktivere Annahme).
+     */
+    public function hasPrivacyOfficer(): bool
+    {
+        try {
+            $group = $this->groupManager->get(self::DPO_GROUP);
+            return $group !== null && $group->getUsers() !== [];
+        } catch (Throwable) {
+            return true;
+        }
+    }
+
+    /**
+     * Zentrale Berechtigungsregel für den Demo-Content-Sammelschalter (Regel Simon
+     * 19.12.2026): canToggle(uid) ist genau dann true, wenn
+     *  (a) uid Mitglied der nativen Gruppe 'Datenschutzbeauftragte' ist, ODER
+     *  (b) die Gruppe fehlt oder leer ist UND uid nativer Nextcloud-Admin ist
+     *      (IGroupManager->isAdmin) — solange kein DPO existiert, darf der Admin nicht
+     *      ausgesperrt werden.
+     * Sobald die DPO-Gruppe mindestens ein Mitglied hat, genügt Admin allein nicht mehr
+     * (deny by default). Fail-closed: Backend-Fehler (Throwable) liefern false.
+     */
+    public function canToggle(string $uid): bool
+    {
+        try {
+            $group = $this->groupManager->get(self::DPO_GROUP);
+            if ($group !== null) {
+                $members = $group->getUsers();
+                foreach ($members as $member) {
+                    if ($member->getUID() === $uid) {
+                        return true;
+                    }
+                }
+                if ($members !== []) {
+                    // DPO-Gruppe existiert mit mindestens einem Mitglied: nur DPO.
+                    return false;
+                }
+            }
+            // Gruppe fehlt oder ist leer: Admin-Fallback.
+            return $this->groupManager->isAdmin($uid);
+        } catch (Throwable) {
+            return false;
+        }
+    }
+
+    /** canToggle() für den aktuell eingeloggten User (Session-UID, serverseitig). */
+    public function canCurrentUserToggle(): bool
+    {
+        $uid = $this->userSession->getUser()?->getUID();
+        return $uid !== null && $this->canToggle($uid);
+    }
+
     /** Aktueller systemweiter Schalterstand (app-eigener AppConfig-Key, Default inaktiv). */
     public function isActive(): bool
     {
@@ -95,8 +153,9 @@ final class DemoContentToggleService {
     }
 
     /**
-     * Schaltet den Demo-Content systemweit um. Autorisierung: nur Mitglieder der Gruppe
-     * 'Datenschutzbeauftragte' (serverseitig bei jeder Aktion erneut geprüft).
+     * Schaltet den Demo-Content systemweit um. Autorisierung: canToggle() der Session-UID
+     * (serverseitig bei jeder Aktion erneut geprüft): DPO-Mitglied ODER — solange die Gruppe
+     * 'Datenschutzbeauftragte' fehlt/leer ist — nativer Nextcloud-Admin.
      *
      * @return array{status:int, active:bool, error:?string}
      */
@@ -105,9 +164,9 @@ final class DemoContentToggleService {
         $user = $this->userSession->getUser();
         $actor = $user?->getUID();
 
-        if (!$this->isPrivacyOfficer($user)) {
+        if ($actor === null || !$this->canToggle($actor)) {
             $this->logger->warning(
-                'Demo-Content-Umschaltung verweigert: Der schaltende User ist nicht Mitglied der Gruppe Datenschutzbeauftragte.',
+                'Demo-Content-Umschaltung verweigert: Der schaltende User ist weder Mitglied der Gruppe Datenschutzbeauftragte noch (bei fehlender/leerer DPO-Gruppe) nativer Nextcloud-Admin.',
                 [
                     'app' => Application::APP_ID,
                     'actor' => $actor,
@@ -118,7 +177,9 @@ final class DemoContentToggleService {
             return [
                 'status' => Http::STATUS_FORBIDDEN,
                 'active' => $this->isActive(),
-                'error' => $this->t('Keine Berechtigung: Nur Mitglieder der Gruppe „Datenschutzbeauftragte“ dürfen den Demo-Content systemweit umschalten.'),
+                'error' => $this->hasPrivacyOfficer()
+                    ? $this->t('Keine Berechtigung: Nur Mitglieder der Gruppe „Datenschutzbeauftragte“ dürfen den Demo-Content systemweit umschalten.')
+                    : $this->t('Keine Berechtigung: Solange die Gruppe „Datenschutzbeauftragte“ kein Mitglied hat, darf nur der Nextcloud-Admin den Demo-Content systemweit umschalten.'),
             ];
         }
 

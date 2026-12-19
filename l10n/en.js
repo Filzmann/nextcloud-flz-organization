@@ -133,6 +133,8 @@ OC.L10N.register(
     "Organisationsdemo entfernen" : "Remove organization demo",
     "Keine Berechtigung." : "No permission.",
     "Keine Berechtigung: Nur Mitglieder der Gruppe „Datenschutzbeauftragte“ dürfen den Demo-Content systemweit umschalten." : "No permission: only members of the “Datenschutzbeauftragte” group may switch the demo content system-wide.",
+    "Keine Berechtigung: Solange die Gruppe „Datenschutzbeauftragte“ kein Mitglied hat, darf nur der Nextcloud-Admin den Demo-Content systemweit umschalten." : "No permission: while the “Datenschutzbeauftragte” group has no member, only the Nextcloud admin may switch the demo content system-wide.",
+    "Solange die Gruppe „Datenschutzbeauftragte“ kein Mitglied hat, darf nur der Nextcloud-Admin den Demo-Content umschalten." : "While the “Datenschutzbeauftragte” group has no member, only the Nextcloud admin can switch the demo content.",
     "Der Zielzustand muss ein Boolean sein (true oder false)." : "The target state must be a boolean (true or false).",
     "Der Demo-Content konnte nicht umgeschaltet werden." : "The demo content could not be switched.",
     "Das Demo-Pack konnte nicht verarbeitet werden." : "The demo pack could not be processed.",

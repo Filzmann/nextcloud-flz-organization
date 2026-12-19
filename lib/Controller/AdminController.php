@@ -73,8 +73,10 @@ class AdminController extends Controller
                 // Demo-Content (DC-01): UI-Hinweis nur — die Autorisierung erfolgt serverseitig bei jeder Aktion.
                 'demoContent' => [
                     'active' => $this->demoContentToggle->isActive(),
-                    'canToggle' => $this->demoContentToggle->isCurrentUserPrivacyOfficer(),
+                    'canToggle' => $this->demoContentToggle->canCurrentUserToggle(),
                     'group' => DemoContentToggleService::DPO_GROUP,
+                    // true, sobald die DPO-Gruppe mindestens ein Mitglied hat (dann gilt: nur DPO).
+                    'dpoExists' => $this->demoContentToggle->hasPrivacyOfficer(),
                 ],
                 'demoPack' => [
                     'active' => $this->demoPack->isActive(),

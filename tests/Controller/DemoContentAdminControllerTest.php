@@ -3,8 +3,9 @@
 declare(strict_types=1);
 
 // Fachliche Invariante: Der zentrale Demo-Content-Schalter (Adminbereich
-// flz_organization, DC-01) ist serverseitig gegen die Gruppe 'Datenschutzbeauftragte'
-// abgesichert (deny by default), manipulierte Zielzustände werden mit 400 abgelehnt,
+// flz_organization, DC-01) ist serverseitig über canToggle() abgesichert
+// (DPO-Mitglied ODER — solange die Gruppe 'Datenschutzbeauftragte' fehlt/leer ist —
+// nativer Admin; deny by default), manipulierte Zielzustände werden mit 400 abgelehnt,
 // und nur ein echtes Boolean löst genau ein DemoContentStateChangedEvent aus.
 // CSRF wird auf Framework-Ebene durch die POST-Route ohne NoCSRFRequired sichergestellt
 // (siehe Contract/DemoContentRoutesContractTest).
@@ -106,5 +107,51 @@ $groupsB->throwOnAccess = true;
 $controllerB = makeToggleController(new FakeUser('dpo-1'), $groupsB, $dispatcherB, $configB, new RecordingLogger());
 assertSame(403, $controllerB->setState(true)->getStatus(), 'Backend-Fehler muss fail-closed mit 403 enden.');
 assertSame(0, count($dispatcherB->dispatched), 'Bei Backend-Fehler darf nichts gefeuert werden.');
+
+// --- Admin-Fallback (Regel Simon 19.12.2026): Admin ohne DPO-Gruppe darf umschalten ---
+$configA = new FakeAppConfig();
+$dispatcherA = new RecordingEventDispatcher();
+$loggerA = new RecordingLogger();
+$groupsA = new FakeGroupManager([]); // DPO-Gruppe fehlt komplett
+$groupsA->admins['admin-1'] = true;
+$controllerA = makeToggleController(new FakeUser('admin-1'), $groupsA, $dispatcherA, $configA, $loggerA);
+$responseAdmin = $controllerA->setState(true);
+assertSame(200, $responseAdmin->getStatus(), 'Admin darf umschalten, solange kein DPO existiert.');
+assertSame(true, $responseAdmin->getData()['active'] ?? null, 'Antwort muss den neuen Zustand liefern.');
+assertSame(1, count($dispatcherA->dispatched), 'Admin-Fallback muss genau ein Event feuern.');
+assertSame(true, $dispatcherA->dispatched[0]->isActive(), 'Das Event muss active=true tragen.');
+assertSame(1, count($loggerA->byLevel('info')), 'Admin-Fallback muss einen Audit-Eintrag erzeugen.');
+assertSame(200, $controllerA->state()->getStatus(), 'state() muss für den Admin ohne DPO-Gruppe 200 liefern.');
+
+// --- Admin-Fallback: leere DPO-Gruppe genügt dem Admin ---
+$configA2 = new FakeAppConfig();
+$dispatcherA2 = new RecordingEventDispatcher();
+$groupsA2 = new FakeGroupManager(['Datenschutzbeauftragte']); // existiert, aber leer
+$groupsA2->admins['admin-1'] = true;
+$controllerA2 = makeToggleController(new FakeUser('admin-1'), $groupsA2, $dispatcherA2, $configA2, new RecordingLogger());
+assertSame(200, $controllerA2->setState(true)->getStatus(), 'Admin darf umschalten, solange die DPO-Gruppe leer ist.');
+
+// --- Negativ: Admin MIT DPO-Mitglied in der Gruppe -> 403 (Admin allein genügt nicht mehr) ---
+$configAD = new FakeAppConfig();
+$dispatcherAD = new RecordingEventDispatcher();
+$groupsAD = new FakeGroupManager(['Datenschutzbeauftragte']);
+$groupsAD->addMembership('dpo-1', 'Datenschutzbeauftragte');
+$groupsAD->admins['admin-1'] = true;
+$controllerAD = makeToggleController(new FakeUser('admin-1'), $groupsAD, $dispatcherAD, $configAD, new RecordingLogger());
+$deniedAdmin = $controllerAD->setState(true);
+assertSame(403, $deniedAdmin->getStatus(), 'Admin muss mit 403 abgelehnt werden, sobald ein DPO existiert.');
+assertSame(0, count($dispatcherAD->dispatched), 'Bei 403 darf nichts gefeuert werden.');
+assertSame(false, $configAD->has(Application::APP_ID, DemoContentToggleService::SYSTEMWIDE_ACTIVE_KEY), 'Bei 403 darf nichts persistiert werden.');
+assertSame(403, $controllerAD->state()->getStatus(), 'state() muss für den Admin mit DPO-Mitglied 403 liefern.');
+
+// --- Negativ: Nicht-Admin ohne DPO-Gruppe -> 403 mit Admin-Fallback-Fehlertext ---
+$configU = new FakeAppConfig();
+$dispatcherU = new RecordingEventDispatcher();
+$groupsU = new FakeGroupManager([]);
+$controllerU = makeToggleController(new FakeUser('user-1'), $groupsU, $dispatcherU, $configU, new RecordingLogger());
+$deniedUser = $controllerU->setState(true);
+assertSame(403, $deniedUser->getStatus(), 'Nicht-Admin muss ohne DPO-Gruppe mit 403 abgelehnt werden.');
+assertSame('Keine Berechtigung: Solange die Gruppe „Datenschutzbeauftragte“ kein Mitglied hat, darf nur der Nextcloud-Admin den Demo-Content systemweit umschalten.', $deniedUser->getData()['error'] ?? null, 'Ohne DPO muss der Admin-Fallback-Fehlertext geliefert werden.');
+assertSame(0, count($dispatcherU->dispatched), 'Bei 403 darf nichts gefeuert werden.');
 
 echo "DemoContentAdminControllerTest: OK\n";

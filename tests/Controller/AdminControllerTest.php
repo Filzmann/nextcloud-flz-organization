@@ -67,8 +67,9 @@ assertSame('flz_organization', $response->getApp(), 'index() must render in the 
 assertSame('admin/index', $response->getTemplateName(), 'index() must use the admin/index template.');
 assertTrue(isset($response->getParams()['status']['organization']), 'index() must pass the configuration status to the template.');
 assertSame(false, $response->getParams()['demoContent']['active'] ?? null, 'index() must pass the systemwide demo-content state (default inactive).');
-assertSame(false, $response->getParams()['demoContent']['canToggle'] ?? null, 'index() must pass canToggle=false for a non-DPO actor.');
+assertSame(false, $response->getParams()['demoContent']['canToggle'] ?? null, 'index() must pass canToggle=false for a non-DPO, non-admin actor without a DPO group.');
 assertSame('Datenschutzbeauftragte', $response->getParams()['demoContent']['group'] ?? null, 'index() must pass the DPO group name.');
+assertSame(false, $response->getParams()['demoContent']['dpoExists'] ?? null, 'index() must pass dpoExists=false when the DPO group does not exist.');
 assertSame(false, $response->getParams()['demoPack']['active'] ?? null, 'index() must pass the own demo-pack state.');
 
 // Test 2: organizationForm liefert das Formular mit der persisted Definition.
@@ -141,3 +142,50 @@ assertSame('DE-BY', $adminService->getCalendarContext()->subdivisionCode(), 'A r
 $appNameProperty = (new ReflectionClass($controller))->getProperty('appName');
 $appNameProperty->setAccessible(true);
 assertSame('flz_organization', $appNameProperty->getValue($controller), 'The controller must carry the flz_organization app ID.');
+
+// Test 9 (Admin-Fallback, Regel Simon 19.12.2026): Admin ohne DPO-Gruppe -> canToggle=true, dpoExists=false.
+$gmAdmin = new \OCA\FlzOrganization\Tests\FakeGroupManager(['EB']);
+$gmAdmin->admins['admin-x'] = true;
+$toggleAdmin = new DemoContentToggleService(
+    new FakeUserSession(new FakeUser('admin-x')),
+    $gmAdmin,
+    new RecordingEventDispatcher(),
+    $config,
+    new RecordingLogger(),
+    new FakeTimeFactory(),
+);
+$controllerAdmin = new AdminController($request, $adminService, $gmAdmin, $toggleAdmin, $demoPack);
+$paramsAdmin = $controllerAdmin->index()->getParams()['demoContent'];
+assertSame(true, $paramsAdmin['canToggle'] ?? null, 'Admin must get canToggle=true while the DPO group does not exist.');
+assertSame(false, $paramsAdmin['dpoExists'] ?? null, 'dpoExists must be false while the DPO group does not exist.');
+
+// Test 10: Admin mit DPO-Mitglied in der Gruppe -> canToggle=false, dpoExists=true (nur DPO).
+$gmDpo = new \OCA\FlzOrganization\Tests\FakeGroupManager(['EB', 'Datenschutzbeauftragte']);
+$gmDpo->addMembership('dpo-1', 'Datenschutzbeauftragte');
+$gmDpo->admins['admin-x'] = true;
+$toggleDpo = new DemoContentToggleService(
+    new FakeUserSession(new FakeUser('admin-x')),
+    $gmDpo,
+    new RecordingEventDispatcher(),
+    $config,
+    new RecordingLogger(),
+    new FakeTimeFactory(),
+);
+$controllerDpo = new AdminController($request, $adminService, $gmDpo, $toggleDpo, $demoPack);
+$paramsDpo = $controllerDpo->index()->getParams()['demoContent'];
+assertSame(false, $paramsDpo['canToggle'] ?? null, 'Admin alone must get canToggle=false once a DPO exists.');
+assertSame(true, $paramsDpo['dpoExists'] ?? null, 'dpoExists must be true once the DPO group has a member.');
+
+// Test 11: DPO-Mitglied (nicht Admin) mit voller DPO-Gruppe -> canToggle=true.
+$gmDpo2 = new \OCA\FlzOrganization\Tests\FakeGroupManager(['Datenschutzbeauftragte']);
+$gmDpo2->addMembership('dpo-1', 'Datenschutzbeauftragte');
+$toggleDpo2 = new DemoContentToggleService(
+    new FakeUserSession(new FakeUser('dpo-1')),
+    $gmDpo2,
+    new RecordingEventDispatcher(),
+    $config,
+    new RecordingLogger(),
+    new FakeTimeFactory(),
+);
+$controllerDpo2 = new AdminController($request, $adminService, $gmDpo2, $toggleDpo2, $demoPack);
+assertSame(true, $controllerDpo2->index()->getParams()['demoContent']['canToggle'] ?? null, 'A DPO member must get canToggle=true.');

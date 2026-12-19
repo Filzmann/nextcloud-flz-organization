@@ -83,9 +83,17 @@ data, personal configuration, or an app-local actor scope.
 
 The admin area of this app owns the central collective demo-content switch
 (system-wide, DC-01, corrected 2026-12-19: here, not in flz_data_protection).
-`DemoContentToggleService` re-checks on every action that the acting user is a
-member of the native group `Datenschutzbeauftragte` (deny by default,
-fail-closed even on backend errors) and switches exclusively via
+`DemoContentToggleService` re-checks on every action via the public
+`canToggle(string $uid): bool` (deny by default, fail-closed even on backend
+errors — every backend call is guarded against `Throwable` → `false`).
+`canToggle($uid)` is true exactly when (a) `$uid` is a member of the native
+group `Datenschutzbeauftragte`, OR (b) that group is missing or empty AND
+`$uid` is a native Nextcloud admin (`IGroupManager->isAdmin`). Fallback rule
+(decision Simon 2026-12-19): as long as no DPO exists (group
+`Datenschutzbeauftragte` with at least one member), the admin must not be
+locked out; once the DPO group has at least one member, admin alone no longer
+suffices. `setActive()` keeps using the session UID and `canToggle()`
+server-side on every action. The service switches exclusively via
 `IEventDispatcher->dispatchTyped(new DemoContentStateChangedEvent($active))`
 from the bundled flz_shared contract; it never writes foreign apps' tables,
 AppConfig or files (ADR 0002). The own switch state lives in the app-owned
@@ -94,8 +102,11 @@ an audit entry (actor, timestamp, target state) through the native
 `LoggerInterface` with structured context — no DB migration. The write endpoint
 (`demo_content_admin#setState`, POST, CSRF-protected, only real booleans
 accepted) and the read endpoint (`demo_content_admin#state`) are authorized
-server-side by DPO membership alone; the routes therefore carry no admin
-requirement.
+server-side by `canToggle()` (DPO membership, or admin while the DPO group is
+missing/empty); the routes therefore carry no admin requirement. The admin UI
+hint and the 403 error text distinguish the two states: with an existing DPO
+only DPO members may switch; while the DPO group has no member, only the
+Nextcloud admin may switch.
 
 The app's own demo pack (`OrganizationDemoPackService`,
 `DemoContentPackInterface`, pack id `flz_organization-demo`) seeds a synthetic

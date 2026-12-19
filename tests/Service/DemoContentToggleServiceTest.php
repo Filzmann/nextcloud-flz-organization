@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 // Fachliche Invariante (DC-01, Korrektur Simon 19.12.2026): Die zentrale kollektive
 // Demo-Content-Steuerung liegt im Adminbereich von flz_organization. Jede Aktion prüft
-// serverseitig ERNEUT die Mitgliedschaft des schaltenden Users in der nativen Gruppe
-// 'Datenschutzbeauftragte' (deny by default, fail-closed auch bei Backend-Fehlern). Die
+// serverseitig ERNEUT canToggle(uid) des schaltenden Users (deny by default, fail-closed
+// auch bei Backend-Fehlern). canToggle(uid) ist genau dann true, wenn uid Mitglied der
+// nativen Gruppe 'Datenschutzbeauftragte' ist ODER die Gruppe fehlt/leer ist UND uid
+// nativer Nextcloud-Admin ist (Admin-Fallback, solange kein DPO existiert — Regel Simon
+// 19.12.2026). Die
 // Umschaltung erfolgt AUSSCHLIESSLICH über IEventDispatcher->dispatchTyped(new
 // DemoContentStateChangedEvent($active)) plus Audit-Log mit strukturiertem Kontext
 // (actor, timestamp, Zielzustand). Fremde App-Daten werden nie direkt verändert.
@@ -126,5 +129,91 @@ assertSame(500, $resultDispatchError['status'], 'Fehlschlagender Event-Versand m
 assertSame(false, $config6->has(Application::APP_ID, DemoContentToggleService::SYSTEMWIDE_ACTIVE_KEY), 'Bei Event-Fehler darf der Zustand nicht persistiert werden (fail-closed).');
 assertSame(0, count($logger6->byLevel('info')), 'Bei Event-Fehler darf kein Erfolgs-Audit entstehen.');
 assertSame(1, count($logger6->byLevel('error')), 'Event-Fehler muss als error protokolliert werden.');
+
+// === Admin-Fallback (Regel Simon 19.12.2026): Solange KEIN DPO existiert, darf der Admin
+// nicht ausgesperrt werden. canToggle(uid) = DPO-Mitglied ODER (Gruppe fehlt/leer UND Admin). ===
+
+// Fall 1: DPO-Mitglied -> erlaubt.
+$g1 = new FakeGroupManager(['Datenschutzbeauftragte']);
+$g1->addMembership('dpo-1', 'Datenschutzbeauftragte');
+$s1 = makeToggleService(new FakeUserSession(new FakeUser('dpo-1')), $g1, new RecordingEventDispatcher(), new FakeAppConfig(), new RecordingLogger());
+assertSame(true, $s1->canToggle('dpo-1'), 'DPO-Mitglied darf umschalten.');
+
+// Fall 2: Admin + DPO-Gruppe existiert MIT Mitglied -> verweigert (deny by default sobald ein DPO existiert).
+$g2 = new FakeGroupManager(['Datenschutzbeauftragte']);
+$g2->addMembership('dpo-1', 'Datenschutzbeauftragte');
+$g2->admins['admin-1'] = true;
+$s2 = makeToggleService(new FakeUserSession(new FakeUser('admin-1')), $g2, new RecordingEventDispatcher(), new FakeAppConfig(), new RecordingLogger());
+assertSame(false, $s2->canToggle('admin-1'), 'Sobald die DPO-Gruppe mindestens ein Mitglied hat, genügt Admin allein nicht mehr.');
+
+// Fall 3: Admin + DPO-Gruppe existiert, aber LEER -> erlaubt (Admin-Fallback).
+$g3 = new FakeGroupManager(['Datenschutzbeauftragte']);
+$g3->admins['admin-1'] = true;
+$s3 = makeToggleService(new FakeUserSession(new FakeUser('admin-1')), $g3, new RecordingEventDispatcher(), new FakeAppConfig(), new RecordingLogger());
+assertSame(true, $s3->canToggle('admin-1'), 'Admin darf umschalten, solange die DPO-Gruppe leer ist.');
+
+// Fall 4: Admin + DPO-Gruppe fehlt komplett -> erlaubt (Admin-Fallback).
+$g4 = new FakeGroupManager([]);
+$g4->admins['admin-1'] = true;
+$s4 = makeToggleService(new FakeUserSession(new FakeUser('admin-1')), $g4, new RecordingEventDispatcher(), new FakeAppConfig(), new RecordingLogger());
+assertSame(true, $s4->canToggle('admin-1'), 'Admin darf umschalten, solange die DPO-Gruppe nicht existiert.');
+
+// Fall 5: Nicht-Admin + leere DPO-Gruppe -> verweigert.
+$g5 = new FakeGroupManager(['Datenschutzbeauftragte']);
+$s5 = makeToggleService(new FakeUserSession(new FakeUser('user-1')), $g5, new RecordingEventDispatcher(), new FakeAppConfig(), new RecordingLogger());
+assertSame(false, $s5->canToggle('user-1'), 'Nicht-Admin darf nicht umschalten, solange kein DPO existiert.');
+
+// Fall 6: DPO-Mitglied bei voller Gruppe (mehrere Mitglieder) -> erlaubt.
+$g6 = new FakeGroupManager(['Datenschutzbeauftragte']);
+$g6->addMembership('dpo-1', 'Datenschutzbeauftragte');
+$g6->addMembership('dpo-2', 'Datenschutzbeauftragte');
+$s6 = makeToggleService(new FakeUserSession(new FakeUser('dpo-2')), $g6, new RecordingEventDispatcher(), new FakeAppConfig(), new RecordingLogger());
+assertSame(true, $s6->canToggle('dpo-2'), 'DPO-Mitglied darf auch bei voller DPO-Gruppe umschalten.');
+
+// Fall 7: Backend-Fehler -> verweigert (fail-closed), auch für einen Admin.
+$g7 = new FakeGroupManager(['Datenschutzbeauftragte']);
+$g7->admins['admin-1'] = true;
+$g7->throwOnAccess = true;
+$s7 = makeToggleService(new FakeUserSession(new FakeUser('admin-1')), $g7, new RecordingEventDispatcher(), new FakeAppConfig(), new RecordingLogger());
+assertSame(false, $s7->canToggle('admin-1'), 'Backend-Fehler muss fail-closed liefern (auch für Admins).');
+
+// setActive nutzt serverseitig die Session-UID + canToggle: Admin OHNE DPO-Gruppe darf umschalten.
+$configF = new FakeAppConfig();
+$dispatcherF = new RecordingEventDispatcher();
+$loggerF = new RecordingLogger();
+$gF = new FakeGroupManager([]); // keine DPO-Gruppe
+$gF->admins['admin-1'] = true;
+$sF = makeToggleService(new FakeUserSession(new FakeUser('admin-1')), $gF, $dispatcherF, $configF, $loggerF);
+assertSame(true, $sF->canCurrentUserToggle(), 'Admin ohne DPO-Gruppe darf laut canCurrentUserToggle umschalten.');
+$resultAdminFallback = $sF->setActive(true);
+assertSame(200, $resultAdminFallback['status'], 'Admin darf umschalten, solange kein DPO existiert.');
+assertSame(1, count($dispatcherF->dispatched), 'Admin-Fallback muss genau ein Event feuern.');
+assertSame(true, $configF->getValueBool(Application::APP_ID, DemoContentToggleService::SYSTEMWIDE_ACTIVE_KEY, false), 'Admin-Fallback muss den Zustand persistieren.');
+assertSame(1, count($loggerF->byLevel('info')), 'Admin-Fallback muss einen Audit-Eintrag erzeugen.');
+
+// setActive: Admin MIT DPO-Mitglied in der Gruppe -> 403, nichts gefeuert, DPO-Fehlertext.
+$configG = new FakeAppConfig();
+$dispatcherG = new RecordingEventDispatcher();
+$loggerG = new RecordingLogger();
+$gG = new FakeGroupManager(['Datenschutzbeauftragte']);
+$gG->addMembership('dpo-1', 'Datenschutzbeauftragte');
+$gG->admins['admin-1'] = true;
+$sG = makeToggleService(new FakeUserSession(new FakeUser('admin-1')), $gG, $dispatcherG, $configG, $loggerG);
+assertSame(false, $sG->canCurrentUserToggle(), 'Admin allein genügt nicht mehr, sobald ein DPO existiert.');
+$resultAdminDenied = $sG->setActive(true);
+assertSame(403, $resultAdminDenied['status'], 'Admin muss mit 403 abgelehnt werden, sobald die DPO-Gruppe ein Mitglied hat.');
+assertSame(0, count($dispatcherG->dispatched), 'Bei 403 darf kein Event gefeuert werden.');
+assertSame(false, $configG->has(Application::APP_ID, DemoContentToggleService::SYSTEMWIDE_ACTIVE_KEY), 'Bei 403 darf nichts persistiert werden.');
+assertSame('Keine Berechtigung: Nur Mitglieder der Gruppe „Datenschutzbeauftragte“ dürfen den Demo-Content systemweit umschalten.', $resultAdminDenied['error'] ?? null, 'Mit DPO-Mitglied muss der DPO-only-Fehlertext geliefert werden.');
+
+// setActive: Nicht-Admin ohne DPO-Gruppe -> 403 mit Admin-Fallback-Fehlertext.
+$configH = new FakeAppConfig();
+$dispatcherH = new RecordingEventDispatcher();
+$gH = new FakeGroupManager([]);
+$sH = makeToggleService(new FakeUserSession(new FakeUser('user-1')), $gH, $dispatcherH, $configH, new RecordingLogger());
+$resultNoDpoDenied = $sH->setActive(true);
+assertSame(403, $resultNoDpoDenied['status'], 'Nicht-Admin muss auch ohne DPO-Gruppe mit 403 abgelehnt werden.');
+assertSame('Keine Berechtigung: Solange die Gruppe „Datenschutzbeauftragte“ kein Mitglied hat, darf nur der Nextcloud-Admin den Demo-Content systemweit umschalten.', $resultNoDpoDenied['error'] ?? null, 'Ohne DPO muss der Admin-Fallback-Fehlertext geliefert werden.');
+assertSame(0, count($dispatcherH->dispatched), 'Bei 403 darf kein Event gefeuert werden.');
 
 echo "DemoContentToggleServiceTest: OK\n";
