@@ -14,6 +14,8 @@ use OCP\EventDispatcher\Event;
  * Vertrag: Der Zeitraum ist halboffen [Beginn, Ende); ohne Listener bleibt die UID-Menge leer.
  */
 final class AbsenceEmployeeDiscoveryEvent extends Event {
+    public const CONTRACT_VERSION = '1.0';
+
     /** @var array<string,string> */
     private array $employees = [];
 
@@ -26,6 +28,7 @@ final class AbsenceEmployeeDiscoveryEvent extends Event {
 
     public function start(): DateTimeImmutable { return $this->start; }
     public function end(): DateTimeImmutable { return $this->end; }
+    public function contractVersion(): string { return self::CONTRACT_VERSION; }
 
     /** @param list<string> $employeeUids */
     public function provide(array $employeeUids): void {

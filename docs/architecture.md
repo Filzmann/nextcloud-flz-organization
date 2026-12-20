@@ -79,6 +79,49 @@ access decisions and permission providers. Privacy and permission-provider
 coverage must be reevaluated when the app gains user endpoints, membership
 data, personal configuration, or an app-local actor scope.
 
+## Demo content (DC-01)
+
+The admin area of this app owns the central collective demo-content switch
+(system-wide, DC-01, corrected 2026-12-19: here, not in flz_data_protection).
+`DemoContentToggleService` re-checks on every action via the public
+`canToggle(string $uid): bool` (deny by default, fail-closed even on backend
+errors — every backend call is guarded against `Throwable` → `false`).
+`canToggle($uid)` is true exactly when (a) `$uid` is a member of the native
+group `Datenschutzbeauftragte`, OR (b) that group is missing or empty AND
+`$uid` is a native Nextcloud admin (`IGroupManager->isAdmin`). Fallback rule
+(decision Simon 2026-12-19): as long as no DPO exists (group
+`Datenschutzbeauftragte` with at least one member), the admin must not be
+locked out; once the DPO group has at least one member, admin alone no longer
+suffices. `setActive()` keeps using the session UID and `canToggle()`
+server-side on every action. The service switches exclusively via
+`IEventDispatcher->dispatchTyped(new DemoContentStateChangedEvent($active))`
+from the bundled flz_shared contract; it never writes foreign apps' tables,
+AppConfig or files (ADR 0002). The own switch state lives in the app-owned
+AppConfig key `demo_content_systemwide_active`; every successful change writes
+an audit entry (actor, timestamp, target state) through the native
+`LoggerInterface` with structured context — no DB migration. The write endpoint
+(`demo_content_admin#setState`, POST, CSRF-protected, only real booleans
+accepted) and the read endpoint (`demo_content_admin#state`) are authorized
+server-side by `canToggle()` (DPO membership, or admin while the DPO group is
+missing/empty); the routes therefore carry no admin requirement. The admin UI
+hint and the 403 error text distinguish the two states: with an existing DPO
+only DPO members may switch; while the DPO group has no member, only the
+Nextcloud admin may switch.
+
+The app's own demo pack (`OrganizationDemoPackService`,
+`DemoContentPackInterface`, pack id `flz_organization-demo`) seeds a synthetic
+demo organization definition plus the demo accounts `flz-demo-organization-*`
+through the shared suite demo-account registry
+(`DemoAccountProvisioningService`). It is triggered by the admin UI
+(`DemoAdminController` install/cleanup with server-side admin check, CSRF and
+`confirmed === true`) and by the occ commands `flz_organization:demo:seed` /
+`flz_organization:demo:cleanup`. `DemoContentStateChangedListener` maps the
+shared event 1:1 onto the app-owned AppConfig key `demo_content_active`.
+install() backs up a previously persisted organization definition under the
+own backup key and cleanup() restores it byte-identically (or removes the
+definition if none existed); only app-owned data and registry-owned demo
+accounts/groups are touched.
+
 ## Release and rollback
 
 There is no LocalBase runtime or packaging dependency. A rollback during the

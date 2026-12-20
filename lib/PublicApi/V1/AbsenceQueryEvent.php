@@ -14,6 +14,8 @@ use OCP\EventDispatcher\Event;
  * Vertrag: Das Event kennt weder Providerinstallation noch Persistenz und bleibt ohne Listener leer.
  */
 final class AbsenceQueryEvent extends Event {
+    public const CONTRACT_VERSION = '1.0';
+
     /** @var array<string,true> */
     private array $employees;
     /** @var list<AbsenceInterval> */
@@ -30,6 +32,7 @@ final class AbsenceQueryEvent extends Event {
     public function end(): DateTimeImmutable { return $this->end; }
     /** @return list<string> */
     public function employeeUids(): array { return array_keys($this->employees); }
+    public function contractVersion(): string { return self::CONTRACT_VERSION; }
 
     public function add(AbsenceInterval $absence): void {
         if (!isset($this->employees[$absence->employeeUid()]) || !$absence->overlaps($this->start, $this->end)) return;

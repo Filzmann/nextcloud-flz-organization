@@ -1,43 +1,74 @@
-# Organisationsdienste (flz_organization)
+# Filzmann Organisationsdienste
 
-Zentrale Organisationskonfiguration für Filzmann-Apps: Organisationsdefinition
-(Rollen, Bereiche, Identitätsgruppen, Teams, Hierarchie), Kalenderkontext
-(Land/Region für Ferien und Feiertage) und die Autorisierungsregeln, die andere
-Filzmann-Apps (z. B. Filzmann Kalender, Filzmann Urlaubsplanung) für ihre
-rollen- und bereichsbasierten Sichtbarkeiten auswerten.
+`flz_organization` ist die Laufzeitbasis der FLZ-Fach-Apps: Organisations-Snapshot,
+Kalenderkontext (Region, Feiertage, Zeitzone), Absenz-Abfragen, Sperrzeiten und
+die zentrale Autorisierung — alles über öffentliche V1-Verträge. Die App hält
+keine eigenen Fachdaten der anderen Apps.
 
 ## Für Anwenderinnen und Anwender
 
-Organisationsdienste hat keine eigene Anwender-Oberfläche: Die App erscheint
-nicht im App-Menü normaler Konten und ist rein administrativ. Sie entfaltet ihre
-Wirkung in den anderen Filzmann-Apps, sobald eine Administratorin oder ein
-Administrator die Organisation eingerichtet hat.
+### Organisationsübersicht (Hauptansicht)
 
-![App-Menü eines normalen Kontos mit synthetischen Demo-Daten](screenshots/hauptansicht.png)
+Die App erscheint als Organisationsdienste in der Navigation und zeigt den
+organisationsweiten Kontext: Bereiche, Teams, Gremien und Kalenderkontext, die die
+Fach-Apps über die V1-Verträge konsumieren.
 
-Der direkte Aufruf des Admin-Bereichs ist für normale Konten serverseitig
-untersagt (HTTP 403) – Sichtbarkeit und Zugriff richten sich ausschließlich
-nach den serverseitigen Administrator-Rechten, nicht nach der Navigation.
+![Hauptansicht mit synthetischen Demo-Daten](screenshots/hauptansicht.png)
 
-![Zugriff verweigert (HTTP 403) für ein normales Konto mit synthetischen Demo-Daten](screenshots/bedienung.png)
+### Bedienung
+
+In der Bedienansicht sehen berechtigte Nutzerinnen und Nutzer die
+Organisationsstruktur und können die eigenen Kontexte einsehen. Schreibende Aktionen
+erfolgen ausschließlich im Admin-Bereich.
+
+![Bedienung mit synthetischen Demo-Daten](screenshots/bedienung.png)
 
 ## Für Administratorinnen und Administratoren
 
-Die App wird über die App-Verwaltung von Nextcloud aktiviert. Anschließend steht
-unter „Organisationsdienste" im Admin-Bereich (Einstellungen → Administration)
-ein eigener Verwaltungsbereich zur Verfügung.
+### Einrichtung
 
-![Admin-Übersicht mit Konfigurationsstatus und synthetischen Demo-Daten](screenshots/admin.png)
+Aktivieren Sie `flz_organization` als erste FLZ-Laufzeit-App; alle FLZ-Fach-Apps
+erwarten ihren öffentlichen V1-Vertrag. Im Admin-Bereich konfigurieren Sie:
 
-Dort richten Sie die Organisationsdefinition ein: Rollen mit ihren
-Nextcloud-Gruppen, Bereiche, Identitätsgruppen (z. B. Betriebsrat), die
-Hierarchie und die Organisationseinheiten (Teams).
+- **Organisation**: Gremienname, Ausstellungsort, Anschrift, Ausschusskatalog,
+  Bereiche und die native Gremien-/Gruppen-Zuordnung (`admin-organisation`).
+- **Kalender**: Kalenderregion (z. B. `DE-BE`), Zeitzone (`Europe/Berlin`) und
+  Feiertage über die OpenHolidays API (ODbL), gecacht als AppConfig mit täglichem
+  Refresh (`admin-kalender`).
 
-![Formular für die Organisationsdefinition mit synthetischen Demo-Daten](screenshots/admin-organisation.png)
+![Admin-Bereich Organisation mit synthetischen Demo-Daten](screenshots/admin-organisation.png)
 
-Außerdem legen Sie den Kalenderkontext fest (Land und Region), über den die
-Ferien- und Feiertage für alle angebundenen Apps geladen werden.
+![Admin-Bereich Kalender mit synthetischen Demo-Daten](screenshots/admin-kalender.png)
 
-![Formular für den Kalenderkontext mit synthetischen Demo-Daten](screenshots/admin-kalender.png)
+![Admin-Übersicht mit synthetischen Demo-Daten](screenshots/admin.png)
+
+### Demo-Content-Zentrale
+
+Der Admin-Bereich von `flz_organization` ist die zentrale Stelle, an der der
+Datenschutzbeauftragte den Demo-Content aller Fach-Apps gesammelt (de-)aktivieren
+kann. Pro App: `occ <app>:demo:seed` legt synthetische Daten an, `occ <app>:demo:cleanup`
+räumt sie wieder auf (nur synthetische Konten/Gruppen, nie Fremddaten).
+
+### Querverträge zu anderen Apps
+
+Nahezu jede FLZ-Fach-App konsumiert diesen V1-Vertrag: Kalenderkontext und Feiertage
+(flzcalendar, flzurlaub), Absenzen (flzurlaub als Provider, flzcalendar als
+Consumer), Organisations-Snapshot und Autorisierung (flzrecruitment, flzplaner,
+flzroom, …). Ohne `flz_organization` laufen die Fach-Apps fail-closed im
+Standalone-Zustand — es ist daher ratsam, diese App immer zuerst zu aktivieren.
+
+## Anhang für Entwicklerinnen und Entwickler: offene Verträge (V1)
+
+Öffentliche V1-Grenze (kanonisch: `lib/PublicApi/V1/Contract.php`, Vertragsdoku
+`docs/public-api-v1.md` in der App):
+
+- `OrganizationSnapshot`, `HolidayCalendarSnapshot`/`HolidayCalendarProvider`,
+  `CalendarContextSnapshot`/`CalendarContextProvider` (Region, Feiertage, Zeitzone).
+- Events: `AbsenceQueryEvent`, `AbsenceEmployeeDiscoveryEvent`,
+  `ScheduleConflictQueryEvent`, `IntegrationCapabilityQueryEvent` — fail-closed
+  ohne Listener.
+- `ProductFamilyCapability` (Version 1.0).
+- Demo-Content-Vertrag DC-01: `flz_organization:demo:seed` / `:demo:cleanup`.
+- Zentrale Regeln: `docs/contracts/public-v1-registry.md` (Parent).
 
 Alle Screenshots in diesem Handbuch zeigen ausschließlich synthetische Demo-Daten.

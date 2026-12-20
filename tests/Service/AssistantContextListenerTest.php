@@ -2,11 +2,7 @@
 
 declare(strict_types=1);
 
-namespace OCP {
-    if (!interface_exists(IUser::class)) { interface IUser { public function getUID(): string; } }
-    if (!interface_exists(IUserSession::class)) { interface IUserSession { public function getUser(): ?IUser; } }
-    if (!interface_exists(IGroupManager::class)) { interface IGroupManager { /** @return list<string> */ public function getUserGroupIds(IUser $user): array; } }
-}
+// IUser/IUserSession/IGroupManager werden zentral in tests/stubs.php definiert.
 
 namespace OCP\App {
     if (!interface_exists(IAppManager::class)) { interface IAppManager { /** @return list<string> */ public function getEnabledApps(): array; } }
@@ -30,6 +26,9 @@ use OCA\FlzOrganization\Organization\OrganizationDefinition;
 use OCA\FlzOrganization\Organization\OrganizationSettingsService;
 use OCA\FlzOrganization\Service\PlanerTeamCatalogGateway;
 use OCA\FlzOrganization\Tests\FakeAppConfig;
+use OCA\FlzOrganization\Tests\FakeGroupManager;
+use OCA\FlzOrganization\Tests\FakeUser;
+use OCA\FlzOrganization\Tests\FakeUserSession;
 use OCA\FlzPlaner\PublicApi\V1\AcuteShiftTeam;
 use OCP\App\IAppManager;
 use OCP\EventDispatcher\Event;
@@ -37,14 +36,10 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
 
-$user = new class implements IUser { public function getUID(): string { return 'office1'; } };
-$session = new class($user) implements IUserSession {
-    public function __construct(private ?IUser $user) {}
-    public function getUser(): ?IUser { return $this->user; }
-};
-$groups = new class implements IGroupManager {
-    /** @return list<string> */ public function getUserGroupIds(IUser $user): array { return ['Bereich-West']; }
-};
+$user = new FakeUser('office1');
+$session = new FakeUserSession($user);
+$groups = new FakeGroupManager();
+$groups->memberships['office1'] = ['Bereich-West'];
 $apps = new class implements IAppManager {
     /** @return list<string> */ public function getEnabledApps(): array { return ['flz_organization', 'flzplaner', 'flz_kapazitaet']; }
 };
@@ -78,13 +73,14 @@ assertTrue(!isset($contexts['carl']), 'carl ist in keinem Team des Büros -> kei
 $listener->handle(new Event());
 
 // Fail-closed: nicht eingeloggt -> keine Kontexte
-$listenerNoUser = new AssistantContextListener(new class implements IUserSession { public function getUser(): ?IUser { return null; } }, $groups, $settings, $catalog);
+$listenerNoUser = new AssistantContextListener(new FakeUserSession(null), $groups, $settings, $catalog);
 $event2 = new AssistantContextQueryEvent(['alice']);
 $listenerNoUser->handle($event2);
 assertSame([], $event2->contexts(), 'Ohne Session darf kein Kontext geliefert werden.');
 
 // Fail-closed: Nutzer ohne Area -> keine Kontexte
-$groupsNoArea = new class implements IGroupManager { /** @return list<string> */ public function getUserGroupIds(IUser $user): array { return ['Buero']; } };
+$groupsNoArea = new FakeGroupManager();
+$groupsNoArea->memberships['office1'] = ['Buero'];
 $listenerNoArea = new AssistantContextListener($session, $groupsNoArea, $settings, $catalog);
 $event3 = new AssistantContextQueryEvent(['alice']);
 $listenerNoArea->handle($event3);

@@ -9,7 +9,9 @@ use OCA\FlzOrganization\Privacy\FlzOrganizationProcessingMetadataProviderListene
 
 use OCA\FlzKapazitaet\PublicApi\V1\AssistantContextQueryEvent;
 use OCA\FlzOrganization\Listener\AssistantContextListener;
+use OCA\FlzOrganization\Listener\DemoContentStateChangedListener;
 use OCA\FlzOrganization\Permission\PermissionProviderListener;
+use OCA\FlzOrganization\Vendor\Filzmann\Shared\Event\DemoContentStateChangedEvent;
 use OCA\FlzPermissionMatrix\PublicApi\V1\RegisterPermissionProvidersEvent;
 use OCP\AppFramework\App;
 use OCP\AppFramework\Bootstrap\IBootContext;
@@ -41,6 +43,12 @@ final class Application extends App implements IBootstrap
         $context->registerEventListener(
             AssistantContextQueryEvent::class,
             AssistantContextListener::class,
+        );
+        // Gemeinsamer Demo-Content-Vertrag V1 (DC-01): zentraler Aktiv-/Deaktivierungs-Status
+        // (z. B. über die Gruppe 'Datenschutzbeauftragte') wird 1:1 auf den app-eigenen Status abgebildet.
+        $context->registerEventListener(
+            DemoContentStateChangedEvent::class,
+            DemoContentStateChangedListener::class,
         );
     }
 

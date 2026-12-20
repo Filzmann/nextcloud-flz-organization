@@ -9,6 +9,26 @@ then `Contract::supports('1.0')`. Only after those checks may they resolve
 other public services. Missing, disabled, or incompatible providers must be
 reported or handled as unavailable without a fatal error or LocalBase fallback.
 
+## Handshake, failure semantics, and compatibility (FR-02)
+
+- `Contract` is the app-wide handshake: `APP_ID = 'flz_organization'`,
+  `VERSION = '1.0'`, and `supports($requestedVersion)` returns true only for
+  exactly `1.0`; every other requested version fails closed.
+- Every public V1 contract object (snapshots and event identities) exposes
+  `contractVersion()` and reports exactly `Contract::VERSION`. Consumers treat a
+  mismatch as `UNKNOWN`/empty, never as usable data.
+- Failure semantics are fail-closed: a missing or incompatible provider yields
+  empty results or an explicit `unavailable`/`invalid` state — never rights,
+  never fallback data, never a second data source. Event contracts without
+  listeners stay empty. Manipulated or malformed inputs are rejected with
+  `InvalidArgumentException`.
+- V1 changes are additive only (ADR 0005): existing fields, keys, and methods
+  remain; new fields may be appended. A breaking semantic or type change
+  requires a new major public namespace and consumer migration.
+- Provider- and consumer-side contract tests per contract live in
+  `tests/Contract/` (`PublicApiV1HandshakeContractTest` plus one file per
+  contract), wired into `tests/suite.php`.
+
 ## Organization and authorization
 
 `OrganizationSnapshotService::snapshot()` returns semantic role and area
@@ -52,7 +72,4 @@ Intervals are half-open. Providers may contribute only requested UIDs,
 overlapping intervals, non-self conflict sources, and requested capability
 keys. No listener is a valid standalone result. Capability availability never
 grants permission.
-
-V1 changes are additive. A breaking semantic or type change requires a new
-major public namespace and consumer migration.
 

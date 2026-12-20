@@ -21,4 +21,4 @@
 
 - Aufgabe: Als Suite-Pflicht-Provider (öffentliche V1-Verträge, fail-closed) weiter pflegen; FR-02 (kleinste öffentliche V1-Grenzen, Aktivierungs-/Versionshandshake) aus dem systemweiten Zukunftsplan weiter umsetzen.
 - Begründung: flz_organization ist als öffentlicher V1-Provider Kern des geplanten Compliance-Bundles für Behörden/KMU (Parent `docs/market-analysis/roadmap-empfehlungen.md`, `docs/market-analysis/produkte/flz_organization.md`).
-- Status: offen
+- Status: Teil 1 (Provider-Repo) umgesetzt — Contract-Handshake + fail-closed Fehlersemantik + additive Provider-/Consumer-Contract-Tests pro Vertrag in `tests/Contract/` (siehe CHANGELOG Unreleased). Offen: Consumer-Repos (Teil 2) und die DDEV-Laufzeitmatrix (Aktivierung/Deaktivierung/Inkompatibilität im echten Container).

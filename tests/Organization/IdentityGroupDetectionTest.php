@@ -6,60 +6,23 @@ declare(strict_types=1);
 // passende BR-Rollen-Gruppen (z. B. „Betriebsrat*“) als Identitätsgruppen-Defaults
 // erkannt werden, statt Duplikate wie „BR-*“ vorzuschlagen.
 
-namespace OCP {
-    if (!interface_exists(IUser::class)) {
-        interface IUser {
-            public function getUID(): string;
-        }
-    }
-    if (!interface_exists(IGroup::class)) {
-        interface IGroup {
-            public function getGID(): string;
-        }
-    }
-    if (!interface_exists(IGroupManager::class)) {
-        interface IGroupManager {
-            /** @return list<IGroup> */
-            public function search(string $search = '', ?int $limit = null, ?int $offset = null): array;
-            public function groupExists(string $gid): bool;
-            /** @return list<string> */
-            public function getUserGroupIds(IUser $user): array;
-        }
-    }
-}
+// IUser/IGroup/IGroupManager werden zentral in tests/stubs.php definiert.
 
 namespace {
     use OCA\FlzOrganization\Organization\OrganizationDefinition;
     use OCA\FlzOrganization\Organization\OrganizationSettingsService;
     use OCA\FlzOrganization\Tests\FakeAppConfig;
+    use OCA\FlzOrganization\Tests\FakeGroupManager;
     use OCA\FlzOrganization\Vendor\Filzmann\Shared\Service\BrRoleGroupDetector;
-    use OCP\IGroup;
-    use OCP\IGroupManager;
 
-    final class DetectionFakeGroup implements IGroup {
-        public function __construct(private string $gid) {}
-        public function getGID(): string {
-            return $this->gid;
-        }
-    }
-
-    final class DetectionFakeGroupManager implements IGroupManager {
-        /** @param list<string> $groups */
-        public function __construct(private array $groups) {}
-        public function search(string $search = '', ?int $limit = null, ?int $offset = null): array {
-            return array_map(static fn(string $gid): IGroup => new DetectionFakeGroup($gid), $this->groups);
-        }
-        public function groupExists(string $gid): bool {
-            return in_array($gid, $this->groups, true);
-        }
-        public function getUserGroupIds(\OCP\IUser $user): array {
-            return [];
-        }
+    /** @param list<string> $groups */
+    function detectionGroupManager(array $groups): FakeGroupManager {
+        return new FakeGroupManager($groups);
     }
 
     // Vorhandene „Betriebsrat*“-Gruppen gewinnen vor den „BR-*“-Defaults.
     $config = new FakeAppConfig();
-    $detector = new BrRoleGroupDetector(new DetectionFakeGroupManager([
+    $detector = new BrRoleGroupDetector(detectionGroupManager([
         'Betriebsrat', 'Betriebsrat-Vorsitzende', 'Betriebsrat-Stellvertreter', 'ASN-C',
     ]));
     $service = new OrganizationSettingsService($config, $detector);
@@ -72,7 +35,7 @@ namespace {
 
     // Ohne vorhandene Treffer bleiben die Default-Namen erhalten.
     $configEmpty = new FakeAppConfig();
-    $detectorEmpty = new BrRoleGroupDetector(new DetectionFakeGroupManager(['ASN-C']));
+    $detectorEmpty = new BrRoleGroupDetector(detectionGroupManager(['ASN-C']));
     $serviceEmpty = new OrganizationSettingsService($configEmpty, $detectorEmpty);
     $identityEmpty = $serviceEmpty->state()['definition']->identityGroups();
     assertSame('BR-Mitglieder', $identityEmpty['works_council_member']['groupId'], 'Default member group must stay without detection.');

@@ -3,6 +3,7 @@
 /** @var OCP\IL10N $l */
 
 script('flz_organization', 'admin');
+script('flz_organization', 'admin-demo');
 style('flz_organization', 'admin');
 ?>
 
@@ -84,4 +85,7 @@ style('flz_organization', 'admin');
             </span>
         </div>
     </div>
+
+    <?php require __DIR__ . '/../partials/backend/admin-demo-content-panel.php'; ?>
+    <?php require __DIR__ . '/../partials/backend/admin-demo-pack-panel.php'; ?>
 </div>
