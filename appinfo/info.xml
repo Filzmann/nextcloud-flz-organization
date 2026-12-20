@@ -39,13 +39,14 @@ Offene App von Filzmann Software – mehr unter https://simonbeyer.de/filzmann/
 Alle Daten bleiben auf Ihrem eigenen Nextcloud-Server (Self-Hosted / On-Prem): keine US-Cloud, keine Drittlandsübermittlung, kein AVV mit US-Anbietern nötig. Open Source unter AGPL — Quellcode und Datenhoheit liegen bei Ihnen.
 
 Bestandteil der Filzmann Full Suite für Nextcloud (Open Source, AGPL).</description>
-    <version>0.1.1</version>
+    <version>0.1.2</version>
     <licence>agpl</licence>
     <author>Filzmann Software</author>
     <namespace>FlzOrganization</namespace>
     <category>organization</category>
     <website>https://github.com/Filzmann/flz-full-suite</website>
     <bugs>https://github.com/Filzmann/nextcloud-flz-organization/issues</bugs>
+    <screenshot>https://raw.githubusercontent.com/Filzmann/nextcloud-flz-organization/main/img/screenshots/flz_organization-titelbild.png</screenshot>
     <dependencies>
         <php min-version="8.3" />
         <nextcloud min-version="33" max-version="35" />
