@@ -31,7 +31,7 @@ function makeDemoPack(FakeAppConfig $config, FakeUserManager $users, FakeGroupMa
 $config = new FakeAppConfig();
 $users = new FakeUserManager();
 $groups = new FakeGroupManager();
-[$pack, $settings] = makeDemoPack($config, $users, $groups);
+[$pack, $settings, $accounts] = makeDemoPack($config, $users, $groups);
 assertTrue($pack instanceof DemoContentPackInterface, 'Das Pack muss DemoContentPackInterface implementieren.');
 assertSame('flz_organization-demo', $pack->packId(), 'Stabile Pack-ID.');
 assertSame(false, $pack->isActive(), 'Ohne Installation ist das Pack inaktiv.');
@@ -42,10 +42,15 @@ assertSame(5, $result['accounts']['createdUsers'] ?? null, 'install() muss die f
 foreach (['flz-demo-organization-gf', 'flz-demo-organization-bl', 'flz-demo-organization-bo', 'flz-demo-organization-eb', 'flz-demo-organization-br'] as $uid) {
     assertTrue($users->get($uid) !== null, "Demokonto {$uid} muss existieren.");
 }
+$proposed = $result['accounts']['proposedGroups'] ?? [];
 foreach (['FLZ-Demo-GF-AS', 'FLZ-Demo-BL', 'FLZ-Demo-Buero', 'FLZ-Demo-EB', 'FLZ-Demo-Bereich-Nordost', 'FLZ-Demo-BR-Mitglieder'] as $gid) {
-    assertTrue($groups->groupExists($gid), "Demogruppe {$gid} muss angelegt sein.");
+    assertTrue(!$groups->groupExists($gid), "Demogruppe {$gid} darf nicht automatisch angelegt werden.");
+    assertTrue(in_array($gid, $proposed, true), "Demogruppe {$gid} muss als Neuanlage-Vorschlag gemeldet werden.");
 }
-assertSame('FLZ-Demo-GF-AS', $groups->get('FLZ-Demo-GF-AS')->inGroup($users->get('flz-demo-organization-gf')) ? 'FLZ-Demo-GF-AS' : '', 'Demokonto muss Mitglied seiner Demogruppe sein.');
+// Erst nach expliziter Bestätigung (hier: Gruppe existiert) wird zugeordnet.
+$groups->createGroup('FLZ-Demo-GF-AS');
+$accounts->provision('flz_organization-demo', [['uid' => 'flz-demo-organization-gf', 'displayName' => 'GF Demo', 'groups' => ['FLZ-Demo-GF-AS']]]);
+assertSame('FLZ-Demo-GF-AS', $groups->get('FLZ-Demo-GF-AS')->inGroup($users->get('flz-demo-organization-gf')) ? 'FLZ-Demo-GF-AS' : '', 'Demokonto wird erst bei vorhandener Gruppe zugeordnet.');
 
 $state = $settings->state();
 assertSame(true, $state['persisted'], 'Die Demo-Definition muss persistiert sein.');
@@ -59,7 +64,7 @@ assertTrue($config->has(Application::APP_ID, 'demo_pack_definition_backup'), 'in
 // --- Cleanup nach frischer Installation: Definition wird entfernt (keine Vor-Definition), Konten/Gruppen entfernt ---
 $cleanup = $pack->cleanup();
 assertSame(5, $cleanup['deletedUsers'] ?? null, 'cleanup() muss alle registrierten Demokonten entfernen.');
-assertSame(6, $cleanup['deletedGroups'] ?? null, 'cleanup() muss alle leeren Demogruppen entfernen.');
+assertSame(0, $cleanup['deletedGroups'] ?? null, 'cleanup() entfernt keine Gruppen, die nie automatisch angelegt wurden.');
 assertSame(false, $settings->state()['persisted'], 'Ohne Vor-Definition muss cleanup() die Definition entfernen.');
 assertSame(false, $config->has(Application::APP_ID, 'demo_pack_definition_backup'), 'cleanup() muss die Sicherung entfernen.');
 assertSame(false, $pack->isActive(), 'cleanup() muss das Pack deaktivieren.');
@@ -96,6 +101,7 @@ $groups3 = new FakeGroupManager();
 $accounts3->provision('other-app', [
     ['uid' => 'flz-demo-other-app', 'displayName' => 'Anderes Demokonto', 'groups' => ['FLZ-Demo-Fremd']],
 ]);
+$groups3->createGroup('FLZ-Demo-Fremd'); // bereits vorhandene (zuvor bestätigte) Fremddemogruppe
 $pack3->install();
 $cleanup3 = $pack3->cleanup();
 assertTrue($users3->get('flz-demo-other-app') !== null, 'cleanup() des eigenen Packs darf fremde Demokonten nicht löschen.');
