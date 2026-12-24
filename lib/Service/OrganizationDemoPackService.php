@@ -31,7 +31,9 @@ final class OrganizationDemoPackService implements DemoContentPackInterface {
     private const ACTIVE_KEY = 'demo_content_active';
     private const BACKUP_KEY = 'demo_pack_definition_backup';
     private const BACKUP_NONE = "\0none";
-    private const DEMO_GROUP_PREFIX = 'FLZ-Demo-';
+    // Die Demo-Definition verwendet die realen Rollennamen (GF-AS, BL, Buero, EB,
+    // Bereich-Nordost, BR-Mitglieder ...), damit die Gruppen produktiv weiterverwendet
+    // werden können und nicht als Demo-Gruppen erkennbar sind.
 
     public function __construct(
         private DemoAccountProvisioningService $accounts,
@@ -118,22 +120,12 @@ final class OrganizationDemoPackService implements DemoContentPackInterface {
     }
 
     /**
-     * Demo-Definition: die fachlichen Defaults mit auf Demo-Gruppen umbenannten
-     * Gruppen-IDs (Rollen, Bereiche, Identitätsgruppen), damit ausschließlich
-     * synthetische FLZ-Demo-Gruppen referenziert werden.
+     * Demo-Definition: die fachlichen Defaults mit den realen Rollennamen
+     * (Rollen, Bereiche, Identitätsgruppen), damit die angelegten Gruppen
+     * produktiv weiterverwendet werden können.
      */
     private function demoDefinition(): OrganizationDefinition
     {
-        $data = OrganizationDefinition::defaults()->toArray();
-        foreach ($data['roles'] as $key => $role) {
-            $data['roles'][$key]['groupId'] = self::DEMO_GROUP_PREFIX . $role['groupId'];
-        }
-        foreach ($data['areas'] as $key => $area) {
-            $data['areas'][$key]['groupId'] = self::DEMO_GROUP_PREFIX . $area['groupId'];
-        }
-        foreach ($data['identityGroups'] as $key => $identityGroup) {
-            $data['identityGroups'][$key]['groupId'] = self::DEMO_GROUP_PREFIX . $identityGroup['groupId'];
-        }
-        return OrganizationDefinition::get($data);
+        return OrganizationDefinition::defaults();
     }
 }
