@@ -88,7 +88,7 @@ style('flz_organization', 'admin');
                             <select name="roles[<?php p($index); ?>][groupId]" required>
                                 <option value=""><?php p($l->t('Bitte Gruppe wählen …')); ?></option>
                                 <?php foreach (($_['groupOptions'] ?? []) as $option): ?>
-                                    <option value="<?php p((string)$option['groupId']); ?>"<?php if ((string)($role['groupId'] ?? '') === (string)$option['groupId']): ?> selected<?php endif; ?><?php if (empty($option['exists'])): ?> disabled<?php endif; ?>><?php p((string)$option['label']); ?><?php if (empty($option['exists'])): ?> (<?php p($l->t('Gruppe fehlt in Nextcloud')); ?>)<?php endif; ?></option>
+                                    <option value="<?php p(empty($option['exists']) ? 'new:' . (string)$option['groupId'] : (string)$option['groupId']); ?>"<?php if ((string)($role['groupId'] ?? '') === (string)$option['groupId']): ?> selected<?php endif; ?>><?php p((string)$option['label']); ?><?php if (empty($option['exists'])): ?> (<?php p($l->t('Gruppe fehlt in Nextcloud – wird beim Speichern neu angelegt')); ?>)<?php endif; ?></option>
                                 <?php endforeach; ?>
                             </select>
                         </div>

@@ -152,5 +152,6 @@ OC.L10N.register(
     "Keine Berechtigung: Solange die Gruppe „Datenschutzbeauftragte“ kein Mitglied hat, darf nur der Nextcloud-Admin den Demo-Content systemweit umschalten.": "No permission: while the “Datenschutzbeauftragte” group has no member, only the Nextcloud admin may switch the demo content system-wide.",
     "Solange die Gruppe „Datenschutzbeauftragte“ kein Mitglied hat, darf nur der Nextcloud-Admin den Demo-Content umschalten.": "While the “Datenschutzbeauftragte” group has no member, only the Nextcloud admin can switch the demo content."
 },
-    {"pluralForm":"nplurals=2; plural=(n != 1);"}
+    {"pluralForm":"nplurals=2; plural=(n != 1);"    "Gruppe fehlt in Nextcloud – wird beim Speichern neu angelegt": "Group missing in Nextcloud – will be created on save",
+}
 )

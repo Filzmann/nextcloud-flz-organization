@@ -9,6 +9,7 @@ use OCA\FlzOrganization\Calendar\CalendarContextSettingsService;
 use OCA\FlzOrganization\Organization\AuthorizationSettingsService;
 use OCA\FlzOrganization\Organization\OrganizationDefinition;
 use OCA\FlzOrganization\Organization\OrganizationSettingsService;
+use OCP\IGroupManager;
 use OCP\IL10N;
 
 /**
@@ -24,6 +25,7 @@ final class OrganizationAdminService {
         private OrganizationSettingsService $organizationSettings,
         private CalendarContextSettingsService $calendarSettings,
         private AuthorizationSettingsService $authorizationSettings,
+        private ?IGroupManager $groupManager = null,
         private ?IL10N $l10n = null,
     ) {}
 
@@ -87,6 +89,7 @@ final class OrganizationAdminService {
      * @return array{success:bool, definition:OrganizationDefinition|null, errors:array}
      */
     public function saveOrganizationDefinition(array $data): array {
+        $data = $this->resolveNewGroups($data);
         $validation = $this->validateOrganizationDefinition($data);
         
         if (!$validation['valid']) {
@@ -99,6 +102,36 @@ final class OrganizationAdminService {
         } catch (\Throwable $e) {
             return ['success' => false, 'definition' => null, 'errors' => [$this->t('Speichern fehlgeschlagen: ') . $this->t($e->getMessage())]];
         }
+    }
+
+    /**
+     * Löst Neuanlage-Vorschläge "new:<name>" in Rollen-, Bereichs- und
+     * Identitätsgruppen auf: die Gruppe wird erst beim expliziten Speichern
+     * angelegt, nie automatisch.
+     */
+    private function resolveNewGroups(array $data): array {
+        if ($this->groupManager === null) {
+            return $data;
+        }
+        foreach (['roles', 'areas', 'identityGroups'] as $section) {
+            if (!is_array($data[$section] ?? null)) {
+                continue;
+            }
+            foreach ($data[$section] as $key => $entry) {
+                if (!is_array($entry) || !is_string($entry['groupId'] ?? null)) {
+                    continue;
+                }
+                $gid = $entry['groupId'];
+                if (str_starts_with($gid, 'new:')) {
+                    $name = substr($gid, 4);
+                    if ($name !== '' && !$this->groupManager->groupExists($name)) {
+                        $this->groupManager->createGroup($name);
+                    }
+                    $data[$section][$key]['groupId'] = $name;
+                }
+            }
+        }
+        return $data;
     }
 
     /**
