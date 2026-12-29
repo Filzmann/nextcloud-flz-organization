@@ -751,7 +751,7 @@
     ]);
 
     function pdfText(value) {
-        return Array.from(String(value == null ? '' : '')).map(function(character) {
+        return Array.from(String(value == null ? '' : value)).map(function(character) {
             var codePoint = character.codePointAt(0);
             if (character === '\\' || character === '(' || character === ')') return '\\' + character;
             if (codePoint >= 32 && codePoint <= 126) return character;
@@ -844,7 +844,7 @@
 
     OrganizationExporter.prototype.textWidth = function(value, fontSize, bold) {
         bold = bold || false;
-        return Array.from(String(value == null ? '' : '')).reduce(function(width, character) {
+        return Array.from(String(value == null ? '' : value)).reduce(function(width, character) {
             if (character === ' ') return width + 0.28;
             if (/[ilI.,'!:;]/u.test(character)) return width + 0.28;
             if (/[mwMW@%&]/u.test(character)) return width + 0.9;

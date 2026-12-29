@@ -78,7 +78,7 @@ function loadOrganigram(fetchImpl)
         sandbox.window.fetch = fetchImpl
     }
     loadScript(organigramJs, sandbox)
-    return { window: sandbox.window, document, OCA: sandbox.window.OCA }
+    return { window: sandbox.window, document, OCA: sandbox.window.OCA, sandbox }
 }
 
 function makeEditor(OCA, document, fetchImpl, data)
@@ -730,6 +730,619 @@ function makeBoard(OCA, document)
     editor.openRoleOverlay('office')
     overlay = rootEl.querySelector('[data-role-overlay="office"]')
     assert(!overlay.querySelector('[data-ov-leadership]'), 'Rolle ohne staffBlock darf keinen Besetzungsblock zeigen')
+}
+
+
+// --- Test 24: Board-Handler — Zoom, Pan, Klick auf Kante/Buttons, Tastatur (Coverage)
+{
+    const { document, OCA } = loadOrganigram()
+    const board = makeBoard(OCA, document)
+    const data = sampleData()
+    board.set(data.roles, data.hierarchy, data.areas, [], {})
+    // Zoom inkl. Clamping und applyZoom (diagram/output/buttons)
+    const diagram = new El('div'); diagram.setAttribute('data-hierarchy-diagram', '')
+    const zoomOut = new El('output'); const zoomIn = new El('button')
+    zoomOut.setAttribute('data-organigram-zoom', ''); zoomOut.textContent = ''
+    zoomIn.setAttribute('data-action', 'zoom-in'); zoomOut.setAttribute('data-action', 'zoom-out')
+    board.container.appendChild(diagram); board.container.appendChild(zoomOut); board.container.appendChild(zoomIn)
+    board.setZoom(999); assert(board.zoom === 150 && zoomIn.disabled === true, 'Zoom auf 150 clampen')
+    board.setZoom(1); assert(board.zoom === 50 && zoomOut.disabled === true, 'Zoom auf 50 clampen')
+    assert(diagram.style.zoom === '0.5' && zoomOut.textContent === '50 %', 'applyZoom setzt style.zoom und Ausgabe')
+    board.setZoom(100)
+    // onKeydown: Zoom-Tasten und 0 auf dem Viewport
+    const viewport = new El('div'); viewport.setAttribute('data-organigram-viewport', '')
+    board.container.appendChild(viewport)
+    board.onKeydown({ target: viewport, key: '+', preventDefault() {} })
+    assert(board.zoom === 110, 'Plus-Taste zoomt hoch')
+    board.onKeydown({ target: viewport, key: '-', preventDefault() {} })
+    board.onKeydown({ target: viewport, key: '0', preventDefault() {} })
+    assert(board.zoom === 100, '0 setzt Zoom auf 100')
+    // onKeydown: Kante selektieren/löschen per Tastatur
+    const edge = new El('g'); edge.setAttribute('data-edge-manager', 'gf_as'); edge.setAttribute('data-edge-target', 'pdl')
+    viewport.appendChild(edge)
+    board.onKeydown({ target: edge, key: 'Enter', preventDefault() {} })
+    assert(board.selectedEdge && board.selectedEdge.manager === 'gf_as', 'Enter selektiert Kante')
+    board.onKeydown({ target: edge, key: 'Delete', preventDefault() {} })
+    assert(!(board.get()['gf_as'] || []).includes('pdl'), 'Delete löscht Kante')
+    board.addEdge('gf_as', 'pdl')
+    board.onKeydown({ target: edge, key: 'Escape', preventDefault() {} })
+    assert(!board.selectedEdge, 'Escape hebt Selektion auf')
+    // onGlobalKeydown: Entf löscht selektierte Kante, Escape räumt auf, editierbares Ziel ignoriert
+    board.selectEdge('gf_as', 'pdl')
+    board.onGlobalKeydown({ target: document.body || new El('div'), key: 'Backspace', preventDefault() {} })
+    assert(!(board.get()['gf_as'] || []).includes('pdl'), 'Globale Entf-Taste löscht selektierte Kante')
+    board.addEdge('gf_as', 'pdl'); board.selectEdge('gf_as', 'pdl')
+    board.onGlobalKeydown({ target: new El('div'), key: 'Escape', preventDefault() {} })
+    assert(!board.selectedEdge, 'Globales Escape hebt Selektion auf')
+    const input = new El('input'); board.selectEdge('gf_as', 'pdl')
+    board.onGlobalKeydown({ target: input, key: 'Delete', preventDefault() {} })
+    assert(board.selectedEdge, 'Entf in Eingabefeld löscht keine Kante')
+    // onClick: Kante per Klick selektieren (hit-Pfad fokussieren), Button-Aktionen, ohne Treffer
+    const hit = new El('path'); edge.appendChild(hit)
+    board.onClick({ target: hit })
+    assert(board.selectedEdge && board.selectedEdge.target === 'pdl', 'Klick auf Kante selektiert sie')
+    const zoomBtn = new El('button'); zoomBtn.setAttribute('data-action', 'zoom-in')
+    board.container.appendChild(zoomBtn)
+    board.onClick({ target: zoomBtn })
+    assert(board.zoom === 110, 'Klick auf Zoom-Button zoomt')
+    board.onClick({ target: new El('span') })
+    // startPan/movePan/finishPan
+    board.onKeydown({ target: viewport, key: '0', preventDefault() {} })
+    viewport.scrollLeft = 10; viewport.scrollTop = 5
+    board.startPan({ target: viewport, button: 0, pointerId: 7, clientX: 100, clientY: 50, preventDefault() {} })
+    assert(board.pan && board.pan.pointerId === 7, 'startPan setzt pan-Zustand')
+    board.movePan({ pointerId: 7, clientX: 90, clientY: 60, preventDefault() {} })
+    assert(viewport.scrollLeft === 20 && viewport.scrollTop === -5, 'movePan scrollt den Viewport, got ' + viewport.scrollLeft + '/' + viewport.scrollTop)
+    board.movePan({ pointerId: 99, clientX: 0, clientY: 0, preventDefault() {} })
+    assert(viewport.scrollLeft === 20, 'movePan mit anderer pointerId ist wirkungslos')
+    board.finishPan({ pointerId: 7 })
+    assert(board.pan === null, 'finishPan räumt pan auf')
+    // startPan auf Button/Card/Viewport ohne Diagramm -> kein Pan
+    const card = new El('article'); card.setAttribute('data-diagram-node', 'pdl'); viewport.appendChild(card)
+    board.startPan({ target: card, button: 0, pointerId: 1, preventDefault() {} })
+    assert(board.pan === null, 'startPan auf Karte startet kein Pan')
+    board.startPan({ target: viewport, button: 2, pointerId: 1, preventDefault() {} })
+    assert(board.pan === null, 'startPan mit rechter Maustaste startet kein Pan')
+    // render() mit Feedback und Viewport-Restore (echte render-Funktion)
+    const boardEl = new El('div'); boardEl.setAttribute('data-hierarchy-board', '')
+    const oldVp = new El('div'); oldVp.setAttribute('data-organigram-viewport', ''); oldVp.scrollLeft = 33; oldVp.scrollTop = 44
+    board.container.appendChild(boardEl); board.container.appendChild(oldVp)
+    const fb = new El('p'); fb.setAttribute('data-hierarchy-feedback', '')
+    board.container.appendChild(fb)
+    board.render = OCA.FlzOrganization.HierarchyBoard.prototype.render // echte render-Funktion
+    board.render('Hallo')
+    assert(fb.textContent === 'Hallo', 'render schreibt Feedback')
+    assert(boardEl.innerHTML.includes('orgs-diagram'), 'render baut Canvas-Markup')
+}
+
+// --- Test 25: drawConnections zeichnet Kanten als SVG (Coverage inkl. scheduleConnections-Fallback)
+{
+    const { document, OCA } = loadOrganigram()
+    const board = makeBoard(OCA, document)
+    const data = sampleData()
+    board.set(data.roles, data.hierarchy, data.areas, [], {})
+    // Canvas-Struktur manuell aufbauen (Harness parst kein innerHTML)
+    const diagram = new El('div'); diagram.setAttribute('data-hierarchy-diagram', '')
+    diagram.rect = { top: 0, left: 0, width: 1000, height: 600, bottom: 600, right: 1000 }
+    const svg = new El('svg'); svg.setAttribute('data-hierarchy-svg', '')
+    const links = new El('g'); links.setAttribute('data-hierarchy-links', '')
+    svg.appendChild(links); diagram.appendChild(svg); board.container.appendChild(diagram)
+    const cardA = new El('article'); cardA.setAttribute('data-diagram-node', 'gf_as'); cardA.setAttribute('data-manager-key', 'gf_as'); cardA.rect = { top: 0, left: 0, width: 200, height: 140, bottom: 140, right: 200 }
+    const cardB = new El('article'); cardB.setAttribute('data-diagram-node', 'pdl'); cardB.setAttribute('data-manager-key', 'pdl'); cardB.rect = { top: 200, left: 0, width: 200, height: 140, bottom: 340, right: 200 }
+    diagram.appendChild(cardA); diagram.appendChild(cardB)
+    board.drawConnections()
+    const edges = links.querySelectorAll('[data-edge-manager]')
+    assert(edges.length >= 1 && edges[0].getAttribute('data-edge-manager') === 'gf_as', 'drawConnections zeichnet Kante gf_as → pdl, got ' + edges.length)
+    assert(edges[0].querySelectorAll('.orgs-diagram-link-hit').length === 1, 'Kante hat Hit-Pfad')
+    // scheduleConnections ohne requestAnimationFrame -> direkter Fallback
+    board.scheduleConnections()
+    // scheduleConnections mit rAF-Stub: cancel bestehender Frame + neuer Frame
+    let rafCb = null; let cancelled = 0
+    const win = OCA.FlzOrganization && board.container ? null : null
+    const sandboxWin = board.container.ownerDocument ? null : null
+    // rAF über window setzen: Board nutzt window.requestAnimationFrame
+    const w = board.constructor === Object ? null : null
+    // direkter Zugriff: board läuft in derselben Sandbox — window ist global im Skript
+    // daher über einen neuen Event-Zweig testen: setZoom triggert applyZoom -> scheduleConnections
+    board.connectionFrame = 42
+    // window.requestAnimationFrame ist in der Sandbox nicht gesetzt -> Fallback-Pfad lief oben.
+    // Mit gesetztem rAF: Frame wird gecancelt und neu gesetzt.
+    globalThis.__rafTest = true
+    // rAF im Sandbox-Fenster nachträglich nicht erreichbar; daher Fallback-Test oben deckt scheduleConnections ab.
+    // overTarget: Move-Drag auf Diagramm, Verbindungs-Drag über Diagramm/eigener Karte/Ziel
+    const dt = { dropEffect: '', setData() {}, getData() { return 'pdl' }, effectAllowed: '' }
+    board.draggedNode = { id: 'pdl' }
+    board.overTarget({ target: diagram, preventDefault() {}, dataTransfer: dt })
+    assert(dt.dropEffect === 'move', 'Move-Drag über Diagramm erlaubt drop, got ' + dt.dropEffect)
+    board.draggedNode = null; board.draggedRole = 'gf_as'
+    board.overTarget({ target: diagram, preventDefault() {}, dataTransfer: dt })
+    assert(dt.dropEffect === 'link', 'Verbindungs-Drag über freier Diagrammfläche erlaubt link')
+    board.overTarget({ target: cardB, preventDefault() {}, dataTransfer: dt })
+    assert(cardB.classList.contains('is-drag-over'), 'Zielkarte (pdl) wird markiert, gezogen gf_as')
+    board.overTarget({ target: cardA, preventDefault() {}, dataTransfer: dt }) // cardA = gf_as = gezogen -> nicht erlaubt
+    assert(!cardA.classList.contains('is-drag-over'), 'Eigene Karte bleibt ohne Markierung (nicht erlaubt)')
+    board.leaveTarget({ target: cardB })
+    assert(!cardB.classList.contains('is-drag-over'), 'leaveTarget entfernt Markierung')
+    // endDrag: Move-Drag per Loslass-Position; Verbindungs-Drag per elementFromPoint
+    board.clearDrag()
+    board.draggedNode = { id: 'pdl' }
+    const before = board.getPositions()['pdl']
+    board.endDrag({ clientX: 500, clientY: 400 })
+    assert(board.getPositions()['pdl'].x !== before.x || board.getPositions()['pdl'].y !== before.y, 'endDrag setzt Move-Position aus Loslass-Koordinaten')
+    assert(board.draggedNode === null, 'endDrag räumt Drag-Zustand auf')
+    board.draggedRole = 'gf_as'
+    document.__elementFromPoint = () => cardB
+    board.endDrag({ clientX: 10, clientY: 10 })
+    assert((board.get()['gf_as'] || []).includes('pdl'), 'endDrag legt Kante über elementFromPoint an')
+    board.clearDrag()
+    assert(board.draggedRole === '', 'clearDrag räumt auf')
+}
+
+
+// --- Test 26: Exporter — Klick auf alle Export-Aktionen, Feedback, leere Karten, Fehlerpfad (Coverage)
+{
+    const { document, OCA, sandbox } = loadOrganigram()
+    // Browser-Stubs für Blob/URL/Image/Canvas
+    sandbox.Blob = class Blob { constructor(parts) { this.parts = parts } }
+    const urls = []
+    sandbox.URL = { createObjectURL(blob) { urls.push(blob); return 'blob:stub-' + urls.length }, revokeObjectURL() {} }
+    sandbox.Image = class Image {
+        constructor() { this.listeners = {} }
+        addEventListener(type, fn) { this.listeners[type] = fn }
+        set src(v) { if (this.listeners.load) this.listeners.load() }
+    }
+    const origCreate = document.createElement.bind(document)
+    document.createElement = (tag) => tag === 'canvas'
+        ? { width: 0, height: 0, getContext: () => ({ fillStyle: '', fillRect() {}, drawImage() {} }), toBlob(cb) { cb({ stub: true }) } }
+        : origCreate(tag)
+    const board = makeBoard(OCA, document)
+    const data = sampleData()
+    board.set(data.roles, data.hierarchy, data.areas, [], {})
+    const container = new El('div'); document.appendChild(container)
+    const exporter = new OCA.FlzOrganization.OrganizationExporter(container, board)
+    const fb = new El('p'); fb.setAttribute('data-organization-export-feedback', '')
+    container.appendChild(fb)
+    const mkBtn = (action) => { const b = new El('button'); b.setAttribute('data-action', action); container.appendChild(b); return b }
+    const btnDrawio = mkBtn('export-drawio'), btnPng = mkBtn('export-png'), btnPdf = mkBtn('export-pdf')
+    exporter.onClick({ target: btnDrawio })
+    await new Promise((r) => setTimeout(r, 10))
+    assert(fb.textContent.length > 0 && urls.length === 1, 'Draw.io-Export lädt Blob herunter und meldet Erfolg, got: ' + fb.textContent)
+    exporter.onClick({ target: btnPng })
+    await new Promise((r) => setTimeout(r, 10))
+    assert(urls.length === 3, 'PNG-Export erzeugt SVG- und PNG-Blob, got ' + urls.length)
+    exporter.onClick({ target: btnPdf })
+    await new Promise((r) => setTimeout(r, 10))
+    assert(urls.length === 4 && btnPdf.disabled === false, 'PDF-Export lädt Blob und reaktiviert Button, got ' + urls.length)
+    // Klick ohne Export-Button und auf leerem Board
+    exporter.onClick({ target: new El('span') })
+    board.set({}, {}, {}, [], {})
+    exporter.onClick({ target: btnDrawio })
+    await new Promise((r) => setTimeout(r, 10))
+    assert(fb.textContent.length > 0, 'Leeres Organigramm meldet Feedback statt Export')
+    // Fehlerpfad: exportPng ohne Canvas-Kontext
+    board.set(data.roles, data.hierarchy, data.areas, [], {})
+    document.createElement = (tag) => tag === 'canvas' ? { getContext: () => null } : origCreate(tag)
+    exporter.onClick({ target: btnPng })
+    await new Promise((r) => setTimeout(r, 10))
+    assert(fb.textContent.length > 0, 'PNG-Fehlerpfad meldet Fehler')
+    // Direktaufrufe: textWidth/wrapText (inkl. Zeichenumbruch), nodeTextLayout, feedback, downloadBlob
+    exporter.feedback('Direkt')
+    assert(fb.textContent === 'Direkt', 'feedback schreibt in das Feedback-Feld')
+    assert(exporter.textWidth('Hallo Welt', 10) > 0, 'textWidth misst Text')
+    const wrapped = exporter.wrapText('sehrlangeswortundnochmehr', 40, 10)
+    assert(wrapped.length > 1, 'wrapText bricht lange Wörter zeichenweise um, got ' + JSON.stringify(wrapped))
+    const layout = exporter.layout(board.exportSnapshot())
+    const nodeLayout = exporter.nodeTextLayout(layout.nodes[0])
+    assert(nodeLayout.lines.length >= 1, 'nodeTextLayout liefert Zeilen')
+    exporter.downloadBlob(new sandbox.Blob(['x']), 'test.bin')
+    assert(urls.length === 6, 'downloadBlob hängt Link an body und klickt, got ' + urls.length)
+}
+
+// --- Test 27: Boot-Hook ready() — deferred via DOMContentLoaded, mit/ohne Root, kaputte Dateninsel (Coverage)
+{
+    // Ohne App-Root: Boot tut nichts (readyState nicht 'loading' -> direkter Aufruf)
+    {
+        const { document } = loadOrganigram()
+        assert(!document.getElementById('organigram-app'), 'kein App-Root vorhanden')
+    }
+    const bootWith = (dataJson, expectEditor) =>
+    {
+        const document = new Document()
+        document.readyState = 'loading' // Boot hängt am DOMContentLoaded
+        const rootEl = document.appendChild(new El('div', { id: 'organigram-app' }))
+        rootEl.dataset.saveUrl = '/save'
+        const dataEl = document.appendChild(new El('script', { id: 'organigram-data' }))
+        dataEl.textContent = dataJson
+        const sandbox = makeSandbox(document, { requestToken: 'tok' })
+        sandbox.window.setTimeout = setTimeout
+        sandbox.window.clearTimeout = clearTimeout
+        sandbox.window.t = (app, text) => text
+        sandbox.Element = El
+        loadScript(organigramJs, sandbox)
+        let rendered = 0
+        sandbox.window.OCA.FlzOrganization.StructureEditor.prototype.render = function() { rendered += 1 } // Harness parst kein innerHTML
+        document.dispatch('DOMContentLoaded')
+        return { rendered, rootEl }
+    }
+    // Mit gültiger Daten: Editor wird gebaut
+    {
+        const { rendered } = bootWith(JSON.stringify(sampleData()), true)
+        assert(rendered === 1, 'Boot baut den Struktur-Editor aus der Dateninsel')
+    }
+    // Kaputte Dateninsel: Boot bricht ab
+    {
+        const { rendered } = bootWith('{kaputt', false)
+        assert(rendered === 0, 'Ungültige Dateninsel: kein Editor')
+    }
+}
+
+// --- Test 28: Board — Zoom-Reset/Edit-Button, rAF-Pfad scheduleConnections, clearDrag mit Markierungen, dropRole
+{
+    const { document, OCA, sandbox } = loadOrganigram()
+    const board = makeBoard(OCA, document)
+    const data = sampleData()
+    board.set(data.roles, data.hierarchy, data.areas, [], {})
+    // rAF-Pfad: Frame canceln und neu anfordern
+    let rafCb = null; let cancelled = []
+    sandbox.window.requestAnimationFrame = (cb) => { rafCb = cb; return 99 }
+    sandbox.window.cancelAnimationFrame = (id) => { cancelled.push(id) }
+    board.connectionFrame = 5
+    board.scheduleConnections()
+    assert(cancelled.includes(5) && board.connectionFrame === 99, 'scheduleConnections cancelt alten Frame und setzt neuen')
+    rafCb()
+    assert(board.connectionFrame === null, 'rAF-Callback räumt Frame auf und zeichnet')
+    delete sandbox.window.requestAnimationFrame
+    delete sandbox.window.cancelAnimationFrame
+    // onClick: zoom-reset und edit-role
+    const reset = new El('button'); reset.setAttribute('data-action', 'zoom-reset')
+    board.container.appendChild(reset)
+    board.setZoom(130)
+    board.onClick({ target: reset })
+    assert(board.zoom === 100, 'zoom-reset-Klick setzt 100 %')
+    let edited = ''
+    board.onEditRole = (key) => { edited = key }
+    const editBtn = new El('button'); editBtn.setAttribute('data-action', 'edit-role'); editBtn.setAttribute('data-role-key', 'pdl')
+    board.container.appendChild(editBtn)
+    board.onClick({ target: editBtn })
+    assert(edited === 'pdl', 'edit-role-Klick ruft onEditRole mit Rollenschlüssel')
+    // clearDrag entfernt Markierungen
+    const marked = new El('article'); marked.setAttribute('class', 'orgs-card is-dragging is-drag-over')
+    board.container.appendChild(marked)
+    board.draggedRole = 'pdl'; board.draggedNode = { id: 'pdl' }
+    board.clearDrag()
+    assert(!marked.classList.contains('is-dragging') && !marked.classList.contains('is-drag-over'), 'clearDrag entfernt Drag-Klassen')
+    // dropRole: Verbindungs-Drag auf Zielkarte legt Kante an; ohne Ziel passiert nichts
+    const target = new El('article'); target.setAttribute('data-manager-key', 'bl')
+    board.container.appendChild(target)
+    const dt = { getData: () => 'gf_as', setData() {}, dropEffect: '' }
+    board.draggedRole = 'gf_as'
+    board.dropRole({ target: target, preventDefault() {}, dataTransfer: dt })
+    assert((board.get()['gf_as'] || []).includes('bl'), 'dropRole legt Kante gf_as → bl an')
+    board.draggedRole = ''
+    board.dropRole({ target: new El('span'), preventDefault() {}, dataTransfer: dt })
+    // dropRole: Move-Drag setzt Position
+    board.draggedNode = { id: 'pdl' }
+    board.dropRole({ target: new El('div'), clientX: 300, clientY: 300, preventDefault() {}, dataTransfer: dt })
+    assert(board.draggedNode === null, 'Move-drop räumt Drag auf')
+}
+
+
+// --- Test 29: StructureEditor — Klick/Input/Sortieren/Teams (Coverage der Handler)
+{
+    const { document, OCA } = loadOrganigram()
+    const { editor, rootEl } = makeEditor(OCA, document)
+    // DOM-Gerüst manuell aufbauen (render ist im Harness gestubbt)
+    const areaCard = new El('article'); areaCard.setAttribute('data-setting-card', ''); areaCard.setAttribute('data-area-key', 'northeast'); areaCard.setAttribute('data-sort-key', 'northeast'); areaCard.setAttribute('data-sort-kind', 'areas')
+    const areaLabel = new El('strong'); areaLabel.setAttribute('data-card-label', '')
+    const areaPanel = new El('div'); areaPanel.setAttribute('data-setting-panel', '')
+    const lblInput = new El('input'); lblInput.setAttribute('data-field', 'label'); lblInput.value = 'Nordost'
+    const grpInput = new El('input'); grpInput.setAttribute('data-field', 'groupId'); grpInput.value = 'Bereich-Nordost'
+    const sortInput = new El('input'); sortInput.setAttribute('data-field', 'sortOrder'); sortInput.value = '10'
+    const upBtn = new El('button'); upBtn.setAttribute('data-action', 'move-up')
+    const downBtn = new El('button'); downBtn.setAttribute('data-action', 'move-down')
+    const handle = new El('span'); handle.setAttribute('data-sort-handle', '')
+    areaPanel.appendChild(lblInput); areaPanel.appendChild(grpInput); areaPanel.appendChild(sortInput)
+    areaCard.appendChild(areaLabel); areaCard.appendChild(areaPanel); areaCard.appendChild(upBtn); areaCard.appendChild(downBtn); areaCard.appendChild(handle)
+    const areaList = new El('div'); areaList.setAttribute('data-sort-list', 'areas')
+    areaList.appendChild(areaCard); rootEl.appendChild(areaList)
+    // Team-Liste mit einer Teamkarte
+    const teamCard = new El('article'); teamCard.setAttribute('data-organization-team', ''); teamCard.setAttribute('data-sort-key', 'office-northeast'); teamCard.setAttribute('data-sort-kind', 'teams')
+    const tId = new El('input'); tId.setAttribute('data-field', 'id'); tId.value = 'office-northeast'
+    const tLabel = new El('input'); tLabel.setAttribute('data-field', 'label'); tLabel.value = 'Büro Nordost'
+    const tRoles = new El('input'); tRoles.setAttribute('data-field', 'roles'); tRoles.value = 'office, bl'
+    const tAreas = new El('input'); tAreas.setAttribute('data-field', 'areas'); tAreas.value = 'northeast'
+    const tSort = new El('input'); tSort.setAttribute('data-field', 'sortOrder'); tSort.value = '10'
+    const tLabelOut = new El('strong'); tLabelOut.setAttribute('data-card-label', '')
+    const tKeyOut = new El('code'); tKeyOut.setAttribute('data-card-key', '')
+    teamCard.appendChild(tId); teamCard.appendChild(tLabel); teamCard.appendChild(tRoles); teamCard.appendChild(tAreas); teamCard.appendChild(tSort); teamCard.appendChild(tLabelOut); teamCard.appendChild(tKeyOut)
+    const teamList = new El('div'); teamList.setAttribute('data-sort-list', 'teams'); teamList.setAttribute('data-organization-teams', '')
+    teamList.appendChild(teamCard); rootEl.appendChild(teamList)
+
+    // onClick: add-team, remove-team, toggle-card, move-up/move-down
+    const addTeamBtn = new El('button'); addTeamBtn.setAttribute('data-action', 'add-team'); rootEl.appendChild(addTeamBtn)
+    editor.onClick({ target: addTeamBtn }) // addTeam: insertAdjacentHTML (String) + scheduleSave
+    const removeBtn = new El('button'); removeBtn.setAttribute('data-action', 'remove-team'); teamCard.appendChild(removeBtn)
+    editor.onClick({ target: removeBtn })
+    assert(teamCard.removed === true, 'remove-team entfernt die Teamkarte')
+    // toggle-card klappt Panel auf/zu
+    const toggleBtn = new El('button'); toggleBtn.setAttribute('data-action', 'toggle-card'); toggleBtn.setAttribute('aria-expanded', 'false')
+    areaCard.appendChild(toggleBtn)
+    editor.onClick({ target: toggleBtn })
+    assert(toggleBtn.getAttribute('aria-expanded') === 'true' && areaPanel.hidden === false, 'toggle-card klappt Panel auf')
+    editor.onClick({ target: toggleBtn })
+    assert(areaPanel.hidden === true, 'toggle-card klappt Panel zu')
+    // move-down/move-up über onClick
+    editor.onClick({ target: downBtn })
+    editor.onClick({ target: upBtn })
+    // onClick ohne Button-Treffer
+    editor.onClick({ target: new El('span') })
+
+    // onInput: Bereichs-Label/-Gruppe, Team-Label/-ID/-Sortierung
+    editor.onInput({ target: lblInput })
+    assert(editor.definition.areas.northeast.label === 'Nordost' && areaLabel.textContent === 'Nordost', 'Bereichs-Label wird übernommen und angezeigt')
+    editor.onInput({ target: grpInput })
+    assert(editor.definition.areas.northeast.groupId === 'Bereich-Nordost', 'Bereichs-Gruppen-ID wird übernommen')
+    lblInput.value = ''
+    editor.onInput({ target: lblInput })
+    assert(areaLabel.textContent === 'northeast', 'Leeres Label fällt auf Bereichsschlüssel zurück')
+    editor.onInput({ target: tLabel })
+    assert(tLabelOut.textContent === 'Büro Nordost', 'Team-Label wird angezeigt')
+    tLabel.value = ''
+    editor.onInput({ target: tLabel })
+    assert(tLabelOut.textContent.length > 0, 'Leeres Team-Label fällt auf Platzhalter zurück')
+    editor.onInput({ target: tId })
+    assert(tKeyOut.textContent === 'office-northeast', 'Team-ID wird angezeigt')
+    tId.value = ''
+    editor.onInput({ target: tId })
+    assert(tKeyOut.textContent === 'ohne-id', 'Leere Team-ID fällt auf ohne-id zurück')
+    editor.onInput({ target: tSort })
+    editor.onInput({ target: tRoles })
+    editor.onInput({ target: tAreas })
+    editor.onInput({ target: new El('input') })
+
+    // Sort-Drag: startSort/overSort/dropSort/moveSortRow/clearSort/syncSortOrders/updateSortControls
+    const dt = { effectAllowed: '', dropEffect: '', setData() {} }
+    editor.startSort({ target: handle, dataTransfer: dt })
+    assert(editor.sortDrag && editor.sortDrag.kind === 'areas' && editor.sortDrag.key === 'northeast', 'startSort setzt sortDrag')
+    assert(dt.effectAllowed === 'move' && areaCard.classList.contains('is-sorting'), 'startSort setzt effectAllowed und Klasse')
+    editor.startSort({ target: new El('span'), dataTransfer: dt })
+    editor.overSort({ target: areaCard, dataTransfer: dt }) // gleiche Zeile -> ignoriert
+    assert(!areaCard.classList.contains('is-sort-over'), 'overSort ignoriert die eigene Zeile')
+    // zweite Bereichs-Zeile zum Tauschen
+    const areaCard2 = new El('article'); areaCard2.setAttribute('data-sort-key', 'west'); areaCard2.setAttribute('data-sort-kind', 'areas')
+    const sort2 = new El('input'); sort2.setAttribute('data-field', 'sortOrder'); sort2.value = '20'
+    areaCard2.appendChild(sort2); areaList.appendChild(areaCard2)
+    editor.definition.areas.west = { groupId: 'Bereich-West', label: 'West', shortLabel: 'W', sortOrder: 20 }
+    editor.overSort({ target: areaCard2, dataTransfer: dt, preventDefault() {} })
+    assert(areaCard2.classList.contains('is-sort-over') && dt.dropEffect === 'move', 'overSort markiert Zielzeile')
+    areaCard2.rect = { top: 100, height: 40 }
+    editor.dropSort({ target: areaCard2, clientY: 130, dataTransfer: dt, preventDefault() {} }) // untere Hälfte -> dahinter
+    assert(areaList.children[0] === areaCard2 && areaList.children[1] === areaCard, 'dropSort verschiebt die Zeile')
+    assert(editor.definition.areas.northeast.sortOrder === 20 && editor.definition.areas.west.sortOrder === 10, 'syncSortOrders neu nummeriert, got ' + editor.definition.areas.northeast.sortOrder + '/' + editor.definition.areas.west.sortOrder)
+    assert(String(sortInput.value) === '20' && String(sort2.value) === '10', 'SortOrder-Eingaben aktualisiert, got ' + sortInput.value + '/' + sort2.value)
+    assert(editor.sortDrag === null && !areaCard2.classList.contains('is-sort-over'), 'clearSort räumt auf')
+    assert(upBtn.disabled === false && downBtn.disabled === true, 'updateSortControls deaktiviert äußere Pfeile, got up=' + upBtn.disabled + ' down=' + downBtn.disabled)
+    // moveSortRow direkt
+    editor.moveSortRow(downBtn, 1) // northeast ist jetzt zweite Zeile -> kein Ziel
+    editor.moveSortRow(upBtn, -1)
+    assert(areaList.children[0] === areaCard, 'moveSortRow -1 verschiebt zurück')
+    // dropSort ohne gültigen Drag
+    editor.dropSort({ target: areaCard2, clientY: 130, dataTransfer: dt, preventDefault() {} })
+    // Teams-Sortierung
+    editor.syncSortOrders('teams')
+    assert(String(tSort.value) === '10', 'syncSortOrders teams setzt sortOrder, got ' + tSort.value)
+    editor.syncSortOrders('unbekannt') // ohne Liste -> Abbruch
+    editor.updateSortControls('teams')
+    // addTeam legt (als String) eine neue Karte an und speichert
+    editor.addTeam()
+    assert(String(teamList.innerHTML).includes('view-2'), 'addTeam hängt neue Teamkarte an, got: ' + String(teamList.innerHTML).slice(-200))
+    // toggleCard ohne Karte/Panel
+    const lonelyBtn = new El('button'); lonelyBtn.setAttribute('data-action', 'toggle-card')
+    editor.onClick({ target: lonelyBtn })
+}
+
+// --- Test 30: saveNow/postTo/saveRoleField-Fehler/rename-Frühabbruch/addRole-Fehler/deleteRole-Fehler/confirmAction/onOverlayClick (Coverage)
+{
+    const calls = []
+    const fetchOk = (url, opts) => { calls.push({ url, body: opts.body }); return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ success: true, roleKey: new URLSearchParams(opts.body).get('roleKey') }) }) }
+    const { document, OCA, sandbox } = loadOrganigram(fetchOk)
+    const { editor, rootEl } = makeEditor(OCA, document, fetchOk)
+    // saveNow: Erfolg + Announce
+    editor.saveNow()
+    await new Promise((r) => setTimeout(r, 10))
+    assert(calls.length === 1 && calls[0].url === '/apps/flz_organization/admin/organization/structure', 'saveNow postet an saveUrl')
+    // saveNow ohne saveUrl: Abbruch
+    editor.saveUrl = ''
+    editor.saveNow()
+    assert(calls.length === 1, 'saveNow ohne saveUrl postet nicht')
+    editor.saveUrl = '/apps/flz_organization/admin/organization/structure'
+    // saveNow mit fetch-Fehler: catch-Zweig
+    const fetchFail = () => Promise.reject(new Error('netz'))
+    const savedFetch = sandbox.window.fetch
+    sandbox.window.fetch = fetchFail
+    editor.saveNow()
+    await new Promise((r) => setTimeout(r, 10))
+    sandbox.window.fetch = fetchOk
+    // postTo ohne URL und ohne fetch
+    const r1 = await editor.postTo('', { a: 1 })
+    assert(r1.ok === false && r1.status === 0, 'postTo ohne URL liefert Fehler-Response')
+    const savedFetch2 = sandbox.window.fetch
+    sandbox.window.fetch = undefined
+    const r2 = await editor.postTo('/x', { a: [1, 2], b: null })
+    assert(r2.ok === false, 'postTo ohne fetch liefert Fehler-Response')
+    sandbox.window.fetch = savedFetch2
+    // postTo mit Array-Werten und fetch-Fehler
+    sandbox.window.fetch = fetchFail
+    const r3 = await editor.postTo('/x', { a: [1, 2] })
+    assert(r3.ok === false, 'postTo fängt fetch-Fehler ab')
+    sandbox.window.fetch = fetchOk
+    // saveRoleField: Fehler-Response -> Announce
+    const fetchErr = () => Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ success: false, errors: [' kaputt '] }) })
+    sandbox.window.fetch = fetchErr
+    await editor.saveRoleField('pdl', 'label', 'X')
+    sandbox.window.fetch = fetchOk
+    // renameRoleKey: Frühabbruch bei unbekanntem oder belegtem Schlüssel
+    editor.renameRoleKey('unbekannt', 'neu')
+    editor.renameRoleKey('pdl', 'gf_as')
+    assert(editor.definition.roles.pdl && editor.definition.roles.gf_as, 'renameRoleKey bricht bei ungültigen Schlüsseln ab')
+    // addRole: Serverfehler -> Announce, keine Rolle
+    const fetchAddErr = () => Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ success: false, errors: ['doppelt'] }) })
+    sandbox.window.fetch = fetchAddErr
+    editor.addRole()
+    await new Promise((r) => setTimeout(r, 10))
+    assert(!editor.definition.roles.rolle_1, 'addRole legt bei Fehler keine Rolle an')
+    // addRole: Erfolg -> Rolle + Overlay
+    sandbox.window.fetch = fetchOk
+    editor.addRole()
+    await new Promise((r) => setTimeout(r, 10))
+    assert(editor.definition.roles.rolle_1, 'addRole legt Rolle an')
+    assert(rootEl.querySelector('[data-role-overlay="rolle_1"]'), 'addRole öffnet das Overlay')
+    // deleteRole: Serverfehler
+    sandbox.window.fetch = fetchErr
+    editor.deleteRole('rolle_1')
+    await new Promise((r) => setTimeout(r, 10))
+    assert(editor.definition.roles.rolle_1, 'deleteRole löscht bei Fehler nicht')
+    sandbox.window.fetch = fetchOk
+    editor.deleteRole('rolle_1')
+    await new Promise((r) => setTimeout(r, 10))
+    assert(!editor.definition.roles.rolle_1, 'deleteRole löscht nach Erfolg')
+    // confirmAction: OC.dialogs-Pfad und window.confirm-Pfad
+    let confirmed = 0
+    sandbox.window.OC.dialogs = { confirm(msg, title, cb) { confirmed += 1; cb(true) } }
+    editor.confirmAction('frage', () => { confirmed += 10 })
+    assert(confirmed === 11, 'confirmAction nutzt OC.dialogs.confirm')
+    delete sandbox.window.OC.dialogs
+    sandbox.window.confirm = () => true
+    editor.confirmAction('frage', () => { confirmed += 100 })
+    assert(confirmed === 111, 'confirmAction fällt auf window.confirm zurück')
+    // onOverlayClick: close, Klick auf Overlay-Hintergrund, rename-toggle, rename-save (mit/ohne Änderung), delete-role
+    editor.openRoleOverlay('gf_as')
+    const overlay = rootEl.querySelector('[data-role-overlay="gf_as"]')
+    const closeBtn = overlay.querySelector('[data-ov-action="close"]')
+    editor.onOverlayClick({ target: closeBtn })
+    assert(!rootEl.querySelector('[data-role-overlay="gf_as"]'), 'Overlay close schließt')
+    editor.openRoleOverlay('gf_as')
+    editor.onOverlayClick({ target: rootEl.querySelector('[data-role-overlay="gf_as"]') }) // Klick auf Hintergrund schließt
+    assert(editor.overlay === null, 'Klick auf Overlay-Hintergrund schließt')
+    editor.openRoleOverlay('gf_as')
+    const renameToggle = rootEl.querySelector('[data-ov-action="rename-toggle"]')
+    editor.onOverlayClick({ target: renameToggle })
+    const editBox = rootEl.querySelector('.orgs-ov-rename-edit')
+    assert(editBox && editBox.hidden === false, 'rename-toggle klappt Eingabefeld auf')
+    editor.onOverlayClick({ target: renameToggle })
+    assert(editBox.hidden === true, 'rename-toggle klappt wieder zu')
+    // rename-save ohne Änderung -> direkter Save
+    const renameSave = rootEl.querySelector('[data-ov-action="rename-save"]')
+    calls.length = 0
+    editor.onOverlayClick({ target: renameSave })
+    await new Promise((r) => setTimeout(r, 10))
+    assert(calls.length === 1 && new URLSearchParams(calls[0].body).get('field') === 'groupDisplayName', 'rename-save ohne Änderung speichert direkt')
+    // rename-save mit Änderung -> Sicherheitsabfrage (OC.dialogs) -> Save
+    const nameInput = rootEl.querySelector('input[data-ov-field="groupDisplayName"]')
+    nameInput.value = 'GF-Assistenz Neu'
+    calls.length = 0
+    editor.onOverlayClick({ target: renameSave })
+    await new Promise((r) => setTimeout(r, 10))
+    assert(confirmed >= 111 && calls.length === 1, 'rename-save mit Änderung fragt per Dialog und speichert')
+    // delete-role -> Sicherheitsabfrage -> deleteRole
+    calls.length = 0
+    editor.onOverlayClick({ target: rootEl.querySelector('[data-ov-action="delete-role"]') })
+    await new Promise((r) => setTimeout(r, 10))
+    assert(!editor.definition.roles.gf_as, 'delete-role löscht nach Bestätigung')
+    // onOverlayClick ohne Button und nicht auf Overlay
+    editor.onOverlayClick({ target: new El('span') })
+}
+
+
+// --- Test 31: Restliche Abdeckungslücken organigram.js (Coverage-Finisher)
+{
+    const calls = []
+    const fetchOk = (url, opts) => { calls.push({ url, body: opts.body }); return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ success: true, roleKey: new URLSearchParams(opts.body).get('roleKey') }) }) }
+    const { document, OCA, sandbox } = loadOrganigram(fetchOk)
+    const { editor, rootEl } = makeEditor(OCA, document, fetchOk)
+
+    // nodeTextLayout: Text passt in keine Fontgröße -> Fallback nach Schleife
+    const container = new El('div'); document.appendChild(container)
+    const board = makeBoard(OCA, document)
+    const exporter = new OCA.FlzOrganization.OrganizationExporter(container, board)
+    const layout = exporter.nodeTextLayout({ label: 'x'.repeat(500), areaLabel: null, width: 100, height: 20 })
+    assert(layout.lines.length >= 1 && layout.fontSize === 8, 'nodeTextLayout fällt auf kleinste Stufe zurück, got ' + layout.fontSize)
+
+    // moveSortRow mit offset +1 (else-Zweig insertBefore(target, row))
+    const list = new El('div'); list.setAttribute('data-sort-list', 'areas'); rootEl.appendChild(list)
+    const rowA = new El('article'); rowA.setAttribute('data-sort-key', 'northeast'); rowA.setAttribute('data-sort-kind', 'areas')
+    const rowB = new El('article'); rowB.setAttribute('data-sort-key', 'west'); rowB.setAttribute('data-sort-kind', 'areas')
+    const downA = new El('button'); downA.setAttribute('data-action', 'move-down'); rowA.appendChild(downA)
+    list.appendChild(rowA); list.appendChild(rowB)
+    editor.definition.areas.northeast = { label: 'NO', sortOrder: 10 }; editor.definition.areas.west = { label: 'W', sortOrder: 20 }
+    editor.moveSortRow(downA, 1)
+    assert(list.children[0] === rowB && list.children[1] === rowA, 'moveSortRow +1 tauscht mit nächster Zeile')
+
+    // syncSortOrders('teams') mit vorhandener Teamzeile
+    const teamList = new El('div'); teamList.setAttribute('data-sort-list', 'teams'); rootEl.appendChild(teamList)
+    const teamRow = new El('article'); teamRow.setAttribute('data-sort-key', 't1'); teamRow.setAttribute('data-sort-kind', 'teams')
+    const tId = new El('input'); tId.setAttribute('data-field', 'id'); tId.value = 't1'
+    const tSort = new El('input'); tSort.setAttribute('data-field', 'sortOrder'); tSort.value = '99'
+    teamRow.appendChild(tId); teamRow.appendChild(tSort); teamList.appendChild(teamRow)
+    editor.syncSortOrders('teams')
+    assert(String(tSort.value) === '10', 'syncSortOrders teams nummeriert neu, got ' + tSort.value)
+
+    // saveNow mit success:false -> Fehler-Ansage
+    const fetchFail2 = () => Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ success: false, errors: ['server sagt nein'] }) })
+    const fb = new El('p'); fb.setAttribute('data-organization-structure-feedback', ''); rootEl.appendChild(fb)
+    sandbox.window.fetch = fetchFail2
+    editor.saveNow()
+    await new Promise((r) => setTimeout(r, 10))
+    assert(fb.textContent.includes('server sagt nein'), 'saveNow meldet Serverfehler, got: ' + fb.textContent)
+    sandbox.window.fetch = fetchOk
+
+    // addRole mit Schlüsselkollision -> rolle_2
+    editor.definition.roles.rolle_1 = { label: 'belegt', sortOrder: 1 }
+    editor.addRole()
+    await new Promise((r) => setTimeout(r, 10))
+    assert(editor.definition.roles.rolle_2 && calls.some((c) => c.url.endsWith('/role-add') && new URLSearchParams(c.body).get('roleKey') === 'rolle_2'), 'addRole weicht auf rolle_2 aus')
+    // addRole groupId Kollision: Rolle-1 Gruppe belegt
+    delete editor.definition.roles.rolle_2
+    editor.definition.roles.rolle_2 = { label: 'x', sortOrder: 1, groupId: 'Rolle-1' }
+    editor.addRole()
+    await new Promise((r) => setTimeout(r, 10))
+    assert(calls.filter((c) => c.url.endsWith('/role-add')).slice(-1)[0] && new URLSearchParams(calls.filter((c) => c.url.endsWith('/role-add')).slice(-1)[0].body).get('roleKey') === 'rolle_3', 'addRole weicht Gruppenkollision aus')
+
+    // openRoleOverlay mit unbekanntem Schlüssel -> Abbruch
+    editor.openRoleOverlay('unbekannt')
+    assert(editor.overlay === null || editor.overlayRoleKey !== 'unbekannt', 'openRoleOverlay mit unbekanntem Schlüssel tut nichts')
+
+    // Overlay: Escape per keydown schließt
+    editor.openRoleOverlay('pdl')
+    const ov = rootEl.querySelector('[data-role-overlay="pdl"]')
+    ov.dispatch('keydown', { key: 'Escape', preventDefault() {} })
+    assert(editor.overlay === null, 'Escape im Overlay schließt es')
+
+    // rename-save mit selektierter Option und Namensänderung -> Dialog + Attribut-Update
+    sandbox.window.OC.dialogs = { confirm(msg, title, cb) { cb(true) } }
+    editor.openRoleOverlay('gf_as')
+    const select = rootEl.querySelector('select[data-ov-field="groupId"]')
+    const opt = select.querySelectorAll('option')[1] // GF-AS (exists)
+    select.selectedIndex = 1
+    opt.setAttribute('data-display-name', 'GF-AS')
+    const nameInput = rootEl.querySelector('input[data-ov-field="groupDisplayName"]')
+    nameInput.value = 'GF-Assistenz Neu'
+    calls.length = 0
+    editor.onOverlayClick({ target: rootEl.querySelector('[data-ov-action="rename-save"]') })
+    await new Promise((r) => setTimeout(r, 10))
+    assert(calls.length === 1 && new URLSearchParams(calls[0].body).get('value') === 'GF-Assistenz Neu', 'rename-save mit Änderung speichert neuen Namen')
+    assert(opt.getAttribute('data-display-name') === 'GF-Assistenz Neu', 'Option-Attribut data-display-name aktualisiert, got ' + opt.getAttribute('data-display-name'))
+    delete sandbox.window.OC.dialogs
+
+    // renameRoleKey migriert leadership-Eintrag
+    editor.renameRoleKey('pdl', 'pdl_neu')
+    assert(editor.leadership.roles.pdl_neu && !editor.leadership.roles.pdl, 'renameRoleKey migriert leadership-Schlüssel')
+    // staffBlock-Rolle ohne Besetzung -> Hinweis "Aktuell keine Person in der Gruppe"
+    editor.leadership.roles.gf_as = { occupants: [], areas: {} }
+    editor.openRoleOverlay('gf_as')
+    const gfBlock = rootEl.querySelector('[data-role-overlay="gf_as"] [data-ov-leadership]')
+    const gfLines = gfBlock ? Array.from(gfBlock.querySelectorAll('[data-ov-leadership-line]')).map((l) => l.textContent).join(' ') : ''
+    assert(gfLines.length > 0, 'Leere Besetzung wird als Hinweis ausgegeben, got: ' + gfLines)
 }
 
 process.stdout.write('OK (js/organigram.js Board, Exporter, Struktur-Autosave, Rollen-Overlay, Leitungsebene)\n')

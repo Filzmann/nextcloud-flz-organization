@@ -455,10 +455,10 @@
                     row.removeAttribute('data-new');
                     renumberRows();
                     say(tr('Rolle hinzugefügt'));
+                    // onDone wird nur zusammen mit field='groupDisplayName' übergeben (renameSave);
+                    // danach läuft der Wert über autosave in denselben onDone-Callback.
                     if (field === 'groupDisplayName') {
                         autosave(row, field, value, onDone);
-                    } else if (onDone) {
-                        onDone(true, res);
                     }
                     finish();
                 } else {

@@ -22,12 +22,13 @@ export class El
         this.dataset = {}
         this.value = attrs.value ?? ''
         this.textContent = ''
-        this.hidden = attrs.hidden ?? false
+        this.hidden = attrs.hidden !== undefined // Attribut-Präsenz wie im echten DOM
         this.selectedIndex = -1
         this.focusCount = 0
         this.clickCount = 0
         this.removed = false
         this.rect = { top: 0, height: 40 }
+        this.style = {}
         // Wie im echten DOM reflektieren type/name-Properties auf die Attribute.
         Object.defineProperty(this, 'type', {
             get() { return this.attributes.type ?? '' },
@@ -63,7 +64,7 @@ export class El
         const classes = this.classes
         return {
             add: (name) => classes.add(name),
-            remove: (name) => classes.delete(name),
+            remove: (...names) => names.forEach((n) => classes.delete(n)),
             contains: (name) => classes.has(name),
         }
     }
@@ -126,6 +127,24 @@ export class El
         }
     }
 
+    append(...nodes)
+    {
+        nodes.forEach((n) => this.appendChild(n))
+    }
+
+    replaceChildren(...nodes)
+    {
+        this.children.forEach((c) => { c.parent = null })
+        this.children = []
+        nodes.forEach((n) => this.appendChild(n))
+    }
+
+    insertAdjacentHTML(position, html)
+    {
+        // Wie innerHTML: roher String, die Harness parst kein HTML.
+        this.innerHTML = (this.innerHTML || '') + html
+    }
+
     setAttribute(name, value)
     {
         this.attributes[name] = String(value)
@@ -133,6 +152,7 @@ export class El
         {
             this.classes = new Set(String(value).split(/\s+/).filter(Boolean))
         }
+        if (name === 'hidden') this.hidden = true // Attribut-Präsenz wie im echten DOM
         this.syncDataset(name)
     }
 
@@ -144,6 +164,7 @@ export class El
     removeAttribute(name)
     {
         delete this.attributes[name]
+        if (name === 'hidden') this.hidden = false
     }
 
     addEventListener(type, fn)
@@ -168,6 +189,13 @@ export class El
     matchesSimple(simple)
     {
         simple = simple.trim()
+        const attrPrefixMatch = simple.match(/^([a-zA-Z]*)\[([\w-]+)\^="([^"]*)"\]$/)
+        if (attrPrefixMatch)
+        {
+            const [, tag, name, value] = attrPrefixMatch
+            const attr = this.attributes[name]
+            return (!tag || this.tagName === tag.toUpperCase()) && typeof attr === 'string' && attr.startsWith(value)
+        }
         const attrSuffixMatch = simple.match(/^([a-zA-Z]*)\[([\w-]+)\$="([^"]*)"\]$/)
         if (attrSuffixMatch)
         {
@@ -207,7 +235,23 @@ export class El
 
     matches(selector)
     {
-        return selector.split(',').some((part) => this.matchesSimple(part))
+        return selector.split(',').some((part) => this.matchesSelectorChain(part.trim()))
+    }
+
+    // Unterstützt einfache Nachfahren-Selektoren ("a b c"): rechtester Teil matcht das Element selbst.
+    matchesSelectorChain(chain)
+    {
+        const parts = chain.split(/\s+/).filter(Boolean)
+        if (parts.length <= 1) return this.matchesSimple(chain)
+        if (!this.matchesSimple(parts[parts.length - 1])) return false
+        let ancestor = this.parent
+        for (let i = parts.length - 2; i >= 0; i -= 1)
+        {
+            while (ancestor && !ancestor.matchesSimple(parts[i])) ancestor = ancestor.parent
+            if (!ancestor) return false
+            ancestor = ancestor.parent
+        }
+        return true
     }
 
     descendants()
@@ -281,6 +325,17 @@ export class Document extends El
     createElement(tag)
     {
         return new El(tag)
+    }
+
+    createElementNS(ns, tag)
+    {
+        return new El(tag)
+    }
+
+    get body()
+    {
+        if (!this.__body) this.__body = this.appendChild(new El('body'))
+        return this.__body
     }
 
     elementFromPoint(x, y)
