@@ -11,6 +11,10 @@ $expectedRoutes = [
     'admin#index' => 'GET',
     'admin#organizationForm' => 'GET',
     'admin#saveOrganization' => 'POST',
+    'admin#saveRoleField' => 'POST',
+    'admin#saveStructure' => 'POST',
+    'admin#addRole' => 'POST',
+    'admin#deleteRole' => 'POST',
     'admin#calendarForm' => 'GET',
     'admin#saveCalendar' => 'POST',
 ];

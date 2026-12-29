@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace OCP {
     interface IRequest {
+        public function getParam(string $key, mixed $default = null): mixed;
     }
 
     interface IAppConfig {
@@ -58,6 +59,8 @@ namespace OCP {
 
     interface IGroup {
         public function getGID(): string;
+        public function getDisplayName(): string;
+        public function setDisplayName(string $displayName): bool;
         public function canAddUser(): bool;
         public function canRemoveUser(): bool;
         public function addUser(IUser $user): void;
@@ -77,6 +80,12 @@ namespace OCP {
         public function get(string $gid): ?IGroup;
         public function createGroup(string $gid): ?IGroup;
         public function isAdmin(string $uid): bool;
+    }
+}
+
+namespace OCP\App {
+    interface IAppManager {
+        public function getAppVersion(string $appId, bool $useCache = true): string;
     }
 }
 
@@ -124,10 +133,12 @@ namespace OCP\AppFramework {
     class Controller
     {
         protected string $appName;
+        protected \OCP\IRequest $request;
 
         public function __construct(string $appName, \OCP\IRequest $request)
         {
             $this->appName = $appName;
+            $this->request = $request;
         }
     }
 }
@@ -174,6 +185,18 @@ namespace OCP\AppFramework\Http {
         public function getParams(): array { return $this->params; }
 
         public function getRenderAs(): string { return $this->renderAs; }
+    }
+
+    class RedirectResponse
+    {
+        public function __construct(
+            private string $redirectURL,
+            private int $status = 303,
+        ) {
+        }
+
+        public function getRedirectURL(): string { return $this->redirectURL; }
+        public function getStatus(): int { return $this->status; }
     }
 }
 

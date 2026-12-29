@@ -2,8 +2,9 @@
 /** @var array $_ */
 /** @var OCP\IL10N $l */
 
-script('flz_organization', 'admin');
-style('flz_organization', 'admin');
+$_['jsFiles'] = ['admin'];
+$_['cssFiles'] = ['admin'];
+require __DIR__ . '/../partials/assets.php';
 ?>
 
 <div class="app-flz_organization admin-settings">
@@ -34,7 +35,7 @@ style('flz_organization', 'admin');
             
             <div class="form-group">
                 <label for="countryCode"><?php p($l->t('Ländercode')); ?></label>
-                <select id="countryCode" name="countryCode" required>
+                <select id="countryCode" name="data[countryCode]" required>
                     <?php
                     $countries = [
                         'DE' => $l->t('Deutschland'),
@@ -52,7 +53,7 @@ style('flz_organization', 'admin');
             
             <div class="form-group">
                 <label for="subdivisionCode"><?php p($l->t('Regionscode')); ?></label>
-                <input type="text" id="subdivisionCode" name="subdivisionCode" 
+                <input type="text" id="subdivisionCode" name="data[subdivisionCode]" 
                        value="<?php p($_['context']['subdivisionCode'] ?? ''); ?>" 
                        pattern="^[A-Z]{2}-[A-Z0-9]{1,3}$" 
                        maxlength="10" required />

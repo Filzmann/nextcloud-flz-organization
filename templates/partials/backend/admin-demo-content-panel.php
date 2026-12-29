@@ -9,7 +9,7 @@ $demoContent = $_['demoContent'] ?? ['active' => false, 'canToggle' => false, 'g
 ?>
 <section class="flz-org-demo-content flz-box" aria-labelledby="flz-org-demo-content-heading">
     <h3 id="flz-org-demo-content-heading"><?php p($l->t('Demo-Content')); ?></h3>
-    <p><?php p($l->t('Schaltet den Demo-Content aller Filzmann-Apps gesammelt um. Die Umschaltung wird als gemeinsames Ereignis an alle Apps mit Demo-Content verteilt; jede App reagiert ausschließlich auf ihren eigenen Demo-Content.')); ?></p>
+    <p><?php p($l->t('Schaltet den Demo-Content aller Filzmann-Apps systemweit um – jede App verwaltet ausschließlich ihren eigenen Demo-Content.')); ?></p>
     <div class="flz-org-demo-switch-row">
         <input type="checkbox"
                id="flz-org-demo-content-switch"

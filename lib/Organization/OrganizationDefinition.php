@@ -31,7 +31,7 @@ final class OrganizationDefinition {
      */
     public static function defaults(?array $detectedIdentityGroupIds = null): self {
         return self::get([
-            'version' => 6,
+            'version' => 7,
             'teamGroupPrefix' => 'ASN-',
             'teamLabelPrefix' => 'Assistenzteam',
             'teamCodeMaxLength' => 16,
@@ -76,6 +76,7 @@ final class OrganizationDefinition {
                 'deputy_bl' => ['office', 'eb'],
             ],
             'diagramOrder' => [],
+            'diagramPositions' => [],
             'organizationTeams' => [
                 ['id' => 'office-northeast', 'label' => 'Büro Nordost', 'roles' => ['office', 'bl', 'deputy_bl'], 'areas' => ['northeast'], 'sortOrder' => 10],
                 ['id' => 'office-west', 'label' => 'Büro West', 'roles' => ['office', 'bl', 'deputy_bl'], 'areas' => ['west'], 'sortOrder' => 20],
@@ -100,6 +101,7 @@ final class OrganizationDefinition {
     public function identityGroups(): array { return $this->data['identityGroups']; }
     public function hierarchy(): array { return $this->data['hierarchy']; }
     public function diagramOrder(): array { return $this->data['diagramOrder']; }
+    public function diagramPositions(): array { return $this->data['diagramPositions']; }
     public function organizationTeams(): array { return $this->data['organizationTeams']; }
     public function teamGroupPrefix(): string { return $this->data['teamGroupPrefix']; }
     public function teamLabelPrefix(): string { return $this->data['teamLabelPrefix']; }
@@ -206,8 +208,8 @@ final class OrganizationDefinition {
     /** Ergänzt veröffentlichte Organisationsversionen ausschließlich additiv. */
     private static function migrate(array $data): array {
         $version = (int)($data['version'] ?? 1);
-        if ($version === 6) return $data;
-        if (!in_array($version, [1, 2, 3, 4, 5], true)) throw new InvalidArgumentException("Organisationsversion {$version} wird nicht unterstützt.");
+        if ($version === 7) return $data;
+        if (!in_array($version, [1, 2, 3, 4, 5, 6], true)) throw new InvalidArgumentException("Organisationsversion {$version} wird nicht unterstützt.");
         if (!isset($data['roles'], $data['areas'], $data['hierarchy'], $data['organizationTeams']) || !is_array($data['roles']) || !is_array($data['areas']) || !is_array($data['hierarchy']) || !is_array($data['organizationTeams'])) return $data;
 
         if ($version === 1) {
@@ -271,6 +273,12 @@ final class OrganizationDefinition {
                 }
             }
             $version = 6;
+        }
+
+        if ($version === 6) {
+            // Additiv: freie 2D-Positionen der Organigramm-Knoten (v7, 2026-12-29).
+            if (!isset($data['diagramPositions'])) $data['diagramPositions'] = [];
+            $version = 7;
         }
 
         $data['version'] = $version;
@@ -385,6 +393,22 @@ final class OrganizationDefinition {
             $diagramOrder[] = $nodeId;
         }
 
+        // Freie 2D-Positionen der Organigramm-Knoten (Canvas-Koordinaten, ungeskaliert).
+        $rawPositions = $data['diagramPositions'] ?? [];
+        if (!is_array($rawPositions)) throw new InvalidArgumentException('Die Diagrammpositionen sind ungültig.');
+        $diagramPositions = [];
+        foreach ($rawPositions as $nodeId => $position) {
+            $nodeId = (string)$nodeId;
+            if (!isset($knownDiagramNodes[$nodeId])) throw new InvalidArgumentException("Diagrammknoten {$nodeId} ist ungültig.");
+            if (!is_array($position) || !isset($position['x'], $position['y']) || !is_numeric($position['x']) || !is_numeric($position['y'])) {
+                throw new InvalidArgumentException("Diagrammposition {$nodeId} ist ungültig.");
+            }
+            $diagramPositions[$nodeId] = [
+                'x' => max(0, min(100000, (int)round((float)$position['x']))),
+                'y' => max(0, min(100000, (int)round((float)$position['y']))),
+            ];
+        }
+
         $hierarchy = [];
         foreach ($data['hierarchy'] as $manager => $targets) {
             if (!isset($roles[$manager]) || !is_array($targets)) throw new InvalidArgumentException("Hierarchieeintrag {$manager} ist ungültig.");
@@ -412,7 +436,7 @@ final class OrganizationDefinition {
         }
 
         return [
-            'version' => 6,
+            'version' => 7,
             'teamGroupPrefix' => $teamGroupPrefix,
             'teamLabelPrefix' => $teamLabelPrefix,
             'teamCodeMaxLength' => $teamCodeMaxLength,
@@ -422,6 +446,7 @@ final class OrganizationDefinition {
             'identityGroups' => $identityGroups,
             'hierarchy' => $hierarchy,
             'diagramOrder' => $diagramOrder,
+            'diagramPositions' => $diagramPositions,
             'organizationTeams' => $teams,
         ];
     }

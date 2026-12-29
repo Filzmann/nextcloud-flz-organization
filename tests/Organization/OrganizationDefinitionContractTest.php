@@ -67,7 +67,7 @@ $legacy = $defaults->toArray();
 $legacy['version'] = 1;
 unset($legacy['identityGroups'], $legacy['diagramOrder']);
 $migrated = OrganizationDefinition::get($legacy);
-assertSame(6, $migrated->toArray()['version'], 'Migration muss auf Version 6 enden (additiv: privacy_officer-Identität ergänzt).');
+assertSame(7, $migrated->toArray()['version'], 'Migration muss auf Version 7 enden (additiv: privacy_officer-Identität ergänzt, diagramPositions leer).');
 assertTrue(isset($migrated->identityGroups()['works_council_member']), 'Migration muss die BR-Identitätsgruppe ergänzen.');
 assertSame('DSB', $migrated->identityGroups()['privacy_officer']['shortLabel'] ?? null, 'Migration muss die DSB-Identität additiv ergänzen (v5 → v6).');
 
@@ -129,5 +129,40 @@ $config->inject(Application::APP_ID, AuthorizationSettingsService::CONFIG_KEY, j
 assertTrue(!$authorizations->isValid(), 'Nicht-Array-Scope muss invalide sein.');
 $config->inject(Application::APP_ID, AuthorizationSettingsService::CONFIG_KEY, json_encode(['vacationPeerApproval' => ['Buero' => 'kein-bool']], JSON_THROW_ON_ERROR));
 assertTrue(!$authorizations->isValid(), 'Nicht-boolescher Scope-Wert muss invalide sein.');
+
+// --- RED v7: diagramPositions (freie 2D-Positionen der Organigramm-Knoten) ---
+assertTrue(is_array($defaults->diagramPositions()), 'Defaults müssen ein diagramPositions-Array liefern.');
+assertSame(7, $defaults->toArray()['version'], 'Defaults müssen Organisationsversion 7 haben.');
+
+// Migration v6 -> v7: diagramPositions wird additiv ergänzt
+$v6 = $defaults->toArray();
+$v6['version'] = 6;
+$migratedV6 = OrganizationDefinition::get($v6);
+assertSame(7, $migratedV6->toArray()['version'], 'Migration muss auf Version 7 enden.');
+assertSame([], $migratedV6->toArray()['diagramPositions'], 'Migration v6->v7 muss diagramPositions leer ergänzen.');
+
+// Validierung: nur bekannte Diagrammknoten (Rolle bzw. rolle::bereich), numerische Koordinaten
+$pos = $defaults->toArray();
+$pos['diagramPositions'] = ['gf_as' => ['x' => 120, 'y' => 40], 'office::west' => ['x' => 0, 'y' => 9999]];
+$valid = OrganizationDefinition::get($pos);
+assertSame(['x' => 120, 'y' => 40], $valid->toArray()['diagramPositions']['gf_as'], 'Gültige Positionen müssen übernommen werden.');
+assertSame(['x' => 0, 'y' => 9999], $valid->toArray()['diagramPositions']['office::west'], 'Bereichs-Knoten (rolle::bereich) müssen erlaubt sein.');
+
+$badPosNode = $defaults->toArray();
+$badPosNode['diagramPositions'] = ['unbekannt' => ['x' => 1, 'y' => 1]];
+assertThrows(static fn() => OrganizationDefinition::get($badPosNode), InvalidArgumentException::class, 'Unbekannte Positions-Knoten müssen abgelehnt werden.');
+
+$badPosCoord = $defaults->toArray();
+$badPosCoord['diagramPositions'] = ['gf_as' => ['x' => 'abc', 'y' => 1]];
+assertThrows(static fn() => OrganizationDefinition::get($badPosCoord), InvalidArgumentException::class, 'Nicht-numerische Koordinaten müssen abgelehnt werden.');
+
+$clamped = $defaults->toArray();
+$clamped['diagramPositions'] = ['gf_as' => ['x' => -5, 'y' => 1.6]];
+$clampedDef = OrganizationDefinition::get($clamped);
+assertSame(['x' => 0, 'y' => 2], $clampedDef->toArray()['diagramPositions']['gf_as'], 'Koordinaten müssen auf >= 0 begrenzt und gerundet werden.');
+
+$badPosType = $defaults->toArray();
+$badPosType['diagramPositions'] = 'kein-array';
+assertThrows(static fn() => OrganizationDefinition::get($badPosType), InvalidArgumentException::class, 'diagramPositions ohne Array muss abgelehnt werden.');
 
 echo "OrganizationDefinitionContractTest: OK\n";

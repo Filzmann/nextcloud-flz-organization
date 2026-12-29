@@ -8,8 +8,7 @@ $demoPack = $_['demoPack'] ?? ['active' => false];
 ?>
 <section class="flz-org-demo-pack flz-box" aria-labelledby="flz-org-demo-pack-heading">
     <h3 id="flz-org-demo-pack-heading"><?php p($l->t('Demo-Pack')); ?></h3>
-    <p><?php p($l->t('Das Pack legt eine synthetische Demo-Organisation (Rollen, Bereiche, Identitätsgruppen und Teams) mit den Demokonten flz-demo-organization-* an. Es wird ausschließlich nach dieser Bestätigung installiert.')); ?></p>
-    <p><?php p($l->t('Eine bereits gespeicherte Organisationsdefinition wird vor der Installation gesichert und beim Aufräumen wiederhergestellt. Fremde Konten und schreibgeschützte Gruppen werden vor der ersten Änderung abgewiesen.')); ?></p>
+    <p><?php p($l->t('Installiert bzw. entfernt eine synthetische Demo-Organisation (Rollen, Bereiche, Identitätsgruppen, Teams) mit den Demokonten flz-demo-organization-* – nur nach ausdrücklicher Bestätigung. Eine vorhandene Organisationsdefinition wird gesichert und beim Aufräumen wiederhergestellt; fremde Konten und schreibgeschützte Gruppen werden abgewiesen.')); ?></p>
     <p id="flz-org-demo-pack-status" class="flz-org-demo-status" role="status" aria-live="polite"><?php p($demoPack['active'] ? $l->t('Demo-Pack ist aktiv.') : $l->t('Demo-Pack ist nicht aktiv.')); ?></p>
     <p id="flz-org-demo-pack-notice" class="flz-org-demo-notice" role="alert" aria-live="assertive" hidden></p>
     <p>

@@ -10,7 +10,7 @@ declare(strict_types=1);
 // Beweist nicht: echtes Nextcloud-Container-/Aktivierungs-Handling (siehe DDEV-Matrix in ROADMAP).
 
 namespace OCP\App {
-    if (!interface_exists(IAppManager::class)) { interface IAppManager { /** @return list<string> */ public function getEnabledApps(): array; } }
+    if (!interface_exists(IAppManager::class)) { interface IAppManager { /** @return list<string> */ public function getEnabledApps(): array; public function getAppVersion(string $appId, bool $useCache = true): string; } }
 }
 
 namespace {
@@ -21,6 +21,7 @@ use OCA\FlzOrganization\PublicApi\V1\CalendarContextSnapshot;
 use OCA\FlzOrganization\PublicApi\V1\Contract;
 use OCA\FlzOrganization\PublicApi\V1\HolidayCalendarSnapshot;
 use OCA\FlzOrganization\PublicApi\V1\IntegrationCapabilityQueryEvent;
+use OCA\FlzOrganization\PublicApi\V1\OrganizationRoleUsageQueryEvent;
 use OCA\FlzOrganization\PublicApi\V1\OrganizationSnapshot;
 use OCA\FlzOrganization\PublicApi\V1\ScheduleConflictQueryEvent;
 
@@ -64,6 +65,7 @@ $versionedContracts = [
     'AbsenceEmployeeDiscoveryEvent' => new AbsenceEmployeeDiscoveryEvent($start, $end),
     'ScheduleConflictQueryEvent' => new ScheduleConflictQueryEvent('u1', $start, $end),
     'IntegrationCapabilityQueryEvent' => new IntegrationCapabilityQueryEvent(['absence.read']),
+    'OrganizationRoleUsageQueryEvent' => new OrganizationRoleUsageQueryEvent(),
 ];
 foreach ($versionedContracts as $name => $instance) {
     assertTrue(method_exists($instance, 'contractVersion'), "{$name} must expose contractVersion() for the per-contract V1 handshake.");
@@ -83,6 +85,7 @@ $expected = [
     'IntegrationCapabilities',
     'IntegrationCapabilityQueryEvent',
     'OrganizationAuthorizationService',
+    'OrganizationRoleUsageQueryEvent',
     'OrganizationSnapshot',
     'OrganizationSnapshotService',
     'ScheduleConflict',

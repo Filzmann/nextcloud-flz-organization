@@ -145,8 +145,19 @@ final class FakeGroup implements \OCP\IGroup {
     /** @var array<string,FakeUser> */
     public array $members = [];
     public bool $deleted = false;
-    public function __construct(private string $gid, private bool $writable = true) {}
+    public string $displayName;
+    public int $setDisplayNameCalls = 0;
+    public function __construct(private string $gid, private bool $writable = true) { $this->displayName = $gid; }
     public function getGID(): string { return $this->gid; }
+    public function getDisplayName(): string { return $this->displayName; }
+    public function setDisplayName(string $displayName): bool {
+        if (!$this->writable) {
+            return false;
+        }
+        $this->setDisplayNameCalls++;
+        $this->displayName = $displayName;
+        return true;
+    }
     public function canAddUser(): bool { return $this->writable; }
     public function canRemoveUser(): bool { return $this->writable; }
     public function addUser(\OCP\IUser $user): void { $this->members[$user->getUID()] = $user; }
@@ -258,6 +269,13 @@ final class FakeUserSession implements \OCP\IUserSession {
     public function getUser(): ?\OCP\IUser { return $this->user; }
 }
 
+
+final class FakeAppManager implements \OCP\App\IAppManager {
+    public function __construct(private string $version = '0.1.12') {}
+    public function getAppVersion(string $appId, bool $useCache = true): string {
+        return $this->version;
+    }
+}
 
 final class FakeUrlGenerator implements \OCP\IURLGenerator {
     public function linkToRoute(string $routeName, array $arguments = []): string {

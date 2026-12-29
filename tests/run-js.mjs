@@ -23,3 +23,12 @@ await import('./js-admin-behavior.test.mjs')
 
 // Verhaltenstests für js/admin-demo.js (Demo-Content-Steuerung DC-01).
 await import('./js-admin-demo-behavior.test.mjs')
+
+// Verhaltenstests für die Drag'n'Drop-Rollentabelle in js/admin.js.
+await import('./js-admin-roles-table.test.mjs')
+
+// Verhaltenstests für Autosave und Umbenennen-Modus der Rollentabelle.
+await import('./js-admin-role-autosave.test.mjs')
+
+// Verhaltenstests für js/organigram.js (Organigramm-Board, Exporter, Struktur-Autosave).
+await import('./js-organigram.test.mjs')

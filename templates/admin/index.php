@@ -2,9 +2,9 @@
 /** @var array $_ */
 /** @var OCP\IL10N $l */
 
-script('flz_organization', 'admin');
-script('flz_organization', 'admin-demo');
-style('flz_organization', 'admin');
+$_['jsFiles'] = ['admin', 'admin-demo'];
+$_['cssFiles'] = ['admin'];
+require __DIR__ . '/../partials/assets.php';
 ?>
 
 <div class="app-flz_organization admin-settings">

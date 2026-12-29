@@ -150,7 +150,11 @@
         "Demogruppen entfernt.": "Demogruppen entfernt.",
         "Keine Berechtigung: Solange die Gruppe „Datenschutzbeauftragte“ kein Mitglied hat, darf nur der Nextcloud-Admin den Demo-Content systemweit umschalten.": "Keine Berechtigung: Solange die Gruppe „Datenschutzbeauftragte“ kein Mitglied hat, darf nur der Nextcloud-Admin den Demo-Content systemweit umschalten.",
         "Solange die Gruppe „Datenschutzbeauftragte“ kein Mitglied hat, darf nur der Nextcloud-Admin den Demo-Content umschalten.": "Solange die Gruppe „Datenschutzbeauftragte“ kein Mitglied hat, darf nur der Nextcloud-Admin den Demo-Content umschalten.",
-        "Gruppe fehlt in Nextcloud – wird beim Speichern neu angelegt": "Gruppe fehlt in Nextcloud – wird beim Speichern neu angelegt"
+        "Gruppe fehlt in Nextcloud – wird beim Speichern neu angelegt": "Gruppe fehlt in Nextcloud – wird beim Speichern neu angelegt",
+        "Besetzung (Leitungsebene)": "",
+        "Mehrfachbesetzung:": "",
+        "Diese Person hat mehrere Rollen bzw. Bereiche": "",
+        "Aktuell keine Person in der Gruppe": ""
     },
     "pluralForm": "nplurals=2; plural=(n != 1);"
 }
