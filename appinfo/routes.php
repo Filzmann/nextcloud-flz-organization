@@ -27,6 +27,41 @@ return [
                 'admin' => 'true',
             ],
         ],
+        // Autosave einzelner Rollenfelder (Fokus-out) bzw. der Sortierreihenfolge (DnD)
+        [
+            'name' => 'admin#saveRoleField',
+            'url' => '/admin/organization/role-field',
+            'verb' => 'POST',
+            'requirements' => [
+                'admin' => 'true',
+            ],
+        ],
+        // Autosave der Struktur-Sektionen (Hierarchie, Diagrammreihenfolge, Bereiche, Teams)
+        [
+            'name' => 'admin#saveStructure',
+            'url' => '/admin/organization/structure',
+            'verb' => 'POST',
+            'requirements' => [
+                'admin' => 'true',
+            ],
+        ],
+        // Rolle hinzufügen bzw. löschen (Löschen entfernt nicht die Nextcloud-Gruppe)
+        [
+            'name' => 'admin#addRole',
+            'url' => '/admin/organization/role-add',
+            'verb' => 'POST',
+            'requirements' => [
+                'admin' => 'true',
+            ],
+        ],
+        [
+            'name' => 'admin#deleteRole',
+            'url' => '/admin/organization/role-delete',
+            'verb' => 'POST',
+            'requirements' => [
+                'admin' => 'true',
+            ],
+        ],
         [
             'name' => 'admin#calendarForm',
             'url' => '/admin/calendar',

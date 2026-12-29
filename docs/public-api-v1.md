@@ -66,10 +66,32 @@ backward compatible and V1 remains V1.
 ## Events
 
 The public event identities are `AbsenceEmployeeDiscoveryEvent`,
-`AbsenceQueryEvent`, `ScheduleConflictQueryEvent`, and
-`IntegrationCapabilityQueryEvent`, with their immutable value objects.
+`AbsenceQueryEvent`, `ScheduleConflictQueryEvent`,
+`IntegrationCapabilityQueryEvent`, and `OrganizationRoleUsageQueryEvent`,
+with their immutable value objects.
 Intervals are half-open. Providers may contribute only requested UIDs,
 overlapping intervals, non-self conflict sources, and requested capability
 keys. No listener is a valid standalone result. Capability availability never
 grants permission.
+
+### OrganizationRoleUsageQueryEvent (Rollenschlüssel-Sperre)
+
+`OrganizationRoleUsageQueryEvent` (contract version `1.0`) asks all enabled
+apps which organization role keys their app logic persists (AppConfig
+permission assignments, database rows, or hardcoded mappings). Providers call
+`provideUsedRoleKeys(string $providerAppId, array $roleKeys)`; the aggregated
+`usedRoleKeys()` map (roleKey => sorted provider app IDs) drives the admin UI
+and the server-side lock: flz_organization renders a used role key disabled
+and rejects renaming/reassigning it with HTTP 400 naming the provider apps.
+
+**Provider obligation (binding for every FLZ/BR app):** any app that
+persists organization role keys in its own logic MUST register an
+`IEventListener` for `OrganizationRoleUsageQueryEvent` in its
+`AppInfo\Application::register()` — unconditionally (no `class_exists` guard:
+during app boot the provider autoloader may not be registered yet, a guard would
+lose the listener permanently; standalone the event is never dispatched and the
+listener checks via `instanceof`) — and report exactly the persisted keys — including defaults that apply when nothing was stored yet.
+Without any listener the query is empty (fail-closed: nothing is locked), so
+an unreported key can be renamed and silently deactivates the consuming app's
+permissions. The event never grants rights; it only restricts editing.
 

@@ -9,7 +9,7 @@ $demoContent = $_['demoContent'] ?? ['active' => false, 'canToggle' => false, 'g
 ?>
 <section class="flz-org-demo-content flz-box" aria-labelledby="flz-org-demo-content-heading">
     <h3 id="flz-org-demo-content-heading"><?php p($l->t('Demo-Content')); ?></h3>
-    <p><?php p($l->t('Schaltet den Demo-Content aller Filzmann-Apps gesammelt um. Die Umschaltung wird als gemeinsames Ereignis an alle Apps mit Demo-Content verteilt; jede App reagiert ausschließlich auf ihren eigenen Demo-Content.')); ?></p>
+    <p><?php p($l->t('Schaltet den Demo-Content aller Filzmann-Apps systemweit um – jede App verwaltet ausschließlich ihren eigenen Demo-Content.')); ?></p>
     <div class="flz-org-demo-switch-row">
         <input type="checkbox"
                id="flz-org-demo-content-switch"
@@ -17,7 +17,7 @@ $demoContent = $_['demoContent'] ?? ['active' => false, 'canToggle' => false, 'g
                aria-checked="<?php p($demoContent['active'] ? 'true' : 'false'); ?>"
                <?php if ($demoContent['active']) { echo 'checked'; } ?>
                <?php if (!$demoContent['canToggle']) { echo 'disabled'; } ?>
-               data-url="<?php p(link_to('flz_organization', 'admin/demo-content/state')); ?>">
+               data-url="<?php p($_['urls']['demoContentState']); ?>">
         <label for="flz-org-demo-content-switch"><?php p($l->t('Demo-Content systemweit aktivieren')); ?></label>
     </div>
     <p class="flz-org-demo-hint"><?php

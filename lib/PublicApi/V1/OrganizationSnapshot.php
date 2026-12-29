@@ -11,9 +11,9 @@ final class OrganizationSnapshot {
     public const CONTRACT_VERSION = '1.0';
 
     /**
-     * @param array<string, array{groupId: string, label: string}> $roles
-     * @param array<string, array{groupId: string, label: string}> $areas
-     * @param array<string, array{groupId: string, label: string}> $identityGroups
+     * @param array<string, array{groupId: string, label: string, shortLabel?: string}> $roles
+     * @param array<string, array{groupId: string, label: string, shortLabel?: string}> $areas
+     * @param array<string, array{groupId: string, label: string, shortLabel?: string}> $identityGroups
      * @param array<string, mixed> $definition
      */
     public function __construct(
@@ -53,13 +53,13 @@ final class OrganizationSnapshot {
     public function isValid(): bool { return $this->valid; }
     public function definitionVersion(): int { return $this->definitionVersion; }
 
-    /** @return array<string, array{groupId: string, label: string}> */
+    /** @return array<string, array{groupId: string, label: string, shortLabel: string}> */
     public function roles(): array { return $this->roles; }
 
-    /** @return array<string, array{groupId: string, label: string}> */
+    /** @return array<string, array{groupId: string, label: string, shortLabel: string}> */
     public function areas(): array { return $this->areas; }
 
-    /** @return array<string, array{groupId: string, label: string}> */
+    /** @return array<string, array{groupId: string, label: string, shortLabel: string}> */
     public function identityGroups(): array { return $this->identityGroups; }
 
     /** @return array<string, mixed> */
@@ -73,12 +73,12 @@ final class OrganizationSnapshot {
         return hash('sha256', json_encode($this->payload(), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));
     }
 
-    /** @return array{contractVersion: string, valid: bool, definitionVersion: int, checksum: string, roles: array<string, array{groupId: string, label: string}>, areas: array<string, array{groupId: string, label: string}>, identityGroups: array<string, array{groupId: string, label: string}>, definition: array<string, mixed>} */
+    /** @return array{contractVersion: string, valid: bool, definitionVersion: int, checksum: string, roles: array<string, array{groupId: string, label: string, shortLabel: string}>, areas: array<string, array{groupId: string, label: string, shortLabel: string}>, identityGroups: array<string, array{groupId: string, label: string, shortLabel: string}>, definition: array<string, mixed>} */
     public function toArray(): array {
         return [...$this->payload(), 'checksum' => $this->checksum()];
     }
 
-    /** @return array{contractVersion: string, valid: bool, definitionVersion: int, roles: array<string, array{groupId: string, label: string}>, areas: array<string, array{groupId: string, label: string}>, identityGroups: array<string, array{groupId: string, label: string}>, definition: array<string, mixed>} */
+    /** @return array{contractVersion: string, valid: bool, definitionVersion: int, roles: array<string, array{groupId: string, label: string, shortLabel: string}>, areas: array<string, array{groupId: string, label: string, shortLabel: string}>, identityGroups: array<string, array{groupId: string, label: string, shortLabel: string}>, definition: array<string, mixed>} */
     private function payload(): array {
         return [
             'contractVersion' => self::CONTRACT_VERSION,
@@ -93,7 +93,7 @@ final class OrganizationSnapshot {
 
     /**
      * @param array<mixed> $mappings
-     * @return array<string, array{groupId: string, label: string}>
+     * @return array<string, array{groupId: string, label: string, shortLabel: string}>
      */
     private function normalizeMappings(array $mappings): array {
         $normalized = [];
@@ -106,7 +106,12 @@ final class OrganizationSnapshot {
             if (!is_string($groupId) || trim($groupId) === '' || !is_string($label) || trim($label) === '') {
                 throw new InvalidArgumentException('Ungültige Felder der Organisationszuordnung.');
             }
-            $normalized[trim($key)] = ['groupId' => trim($groupId), 'label' => trim($label)];
+            $shortLabel = $mapping['shortLabel'] ?? null;
+            $normalized[trim($key)] = [
+                'groupId' => trim($groupId),
+                'label' => trim($label),
+                'shortLabel' => is_string($shortLabel) && trim($shortLabel) !== '' ? trim($shortLabel) : trim($label),
+            ];
         }
         return $normalized;
     }

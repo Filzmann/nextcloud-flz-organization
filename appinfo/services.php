@@ -93,6 +93,7 @@ return [
             $c->get(CalendarContextSettingsService::class),
             $c->get(AuthorizationSettingsService::class),
             $c->getServerContainer()->getL10N('flz_organization'),
+            $c->get(\OCP\EventDispatcher\IEventDispatcher::class),
         );
     },
 

@@ -36,6 +36,11 @@ assertSame(Contract::VERSION, $snapshot->contractVersion(), 'Snapshot must adver
 assertSame($snapshot->checksum(), $provider->snapshot()->checksum(), 'Checksum must be stable for identical provider state.');
 assertSame($definition->roles()['office']['groupId'], $snapshot->roleGroupId('office'), 'Snapshot must expose semantic role mappings.');
 assertSame('BR-Mitglieder', $snapshot->identityGroupId('works_council_member'), 'Snapshot must expose the canonical works-council identity.');
+assertSame('PFK', $snapshot->roles()['pfk']['shortLabel'] ?? null, 'Snapshot must expose the configurable role short label (2026-12-29, Simon).');
+assertSame('BL', $snapshot->roles()['bl']['shortLabel'] ?? null, 'Role short labels come from the organization definition, not from consumers.');
+assertSame('NO', $snapshot->areas()['northeast']['shortLabel'] ?? null, 'Snapshot must expose the configurable area short label.');
+assertSame('BR', $snapshot->identityGroups()['works_council_member']['shortLabel'] ?? null, 'Snapshot must expose the identity group short label.');
+assertSame('DSB', $snapshot->identityGroups()['privacy_officer']['shortLabel'] ?? null, 'The privacy officer identity group must be part of the snapshot.');
 
 // --- Vertrag: serialisiertes V1-Payload hat exakt die vertraglichen Schlüssel (nur additive Änderungen) ---
 $payload = $snapshot->toArray();

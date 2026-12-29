@@ -5,7 +5,7 @@ declare(strict_types=1);
 // IUser/IUserSession/IGroupManager werden zentral in tests/stubs.php definiert.
 
 namespace OCP\App {
-    if (!interface_exists(IAppManager::class)) { interface IAppManager { /** @return list<string> */ public function getEnabledApps(): array; } }
+    if (!interface_exists(IAppManager::class)) { interface IAppManager { /** @return list<string> */ public function getEnabledApps(): array; public function getAppVersion(string $appId, bool $useCache = true): string; } }
 }
 
 namespace {
@@ -41,7 +41,7 @@ $session = new FakeUserSession($user);
 $groups = new FakeGroupManager();
 $groups->memberships['office1'] = ['Bereich-West'];
 $apps = new class implements IAppManager {
-    /** @return list<string> */ public function getEnabledApps(): array { return ['flz_organization', 'flzplaner', 'flz_kapazitaet']; }
+    /** @return list<string> */ public function getEnabledApps(): array { return ['flz_organization', 'flzplaner', 'flz_kapazitaet']; } public function getAppVersion(string $appId, bool $useCache = true): string { return '0.0.0'; }
 };
 
 $config = new FakeAppConfig();

@@ -145,8 +145,19 @@ final class FakeGroup implements \OCP\IGroup {
     /** @var array<string,FakeUser> */
     public array $members = [];
     public bool $deleted = false;
-    public function __construct(private string $gid, private bool $writable = true) {}
+    public string $displayName;
+    public int $setDisplayNameCalls = 0;
+    public function __construct(private string $gid, private bool $writable = true) { $this->displayName = $gid; }
     public function getGID(): string { return $this->gid; }
+    public function getDisplayName(): string { return $this->displayName; }
+    public function setDisplayName(string $displayName): bool {
+        if (!$this->writable) {
+            return false;
+        }
+        $this->setDisplayNameCalls++;
+        $this->displayName = $displayName;
+        return true;
+    }
     public function canAddUser(): bool { return $this->writable; }
     public function canRemoveUser(): bool { return $this->writable; }
     public function addUser(\OCP\IUser $user): void { $this->members[$user->getUID()] = $user; }
@@ -258,3 +269,49 @@ final class FakeUserSession implements \OCP\IUserSession {
     public function getUser(): ?\OCP\IUser { return $this->user; }
 }
 
+
+final class FakeAppManager implements \OCP\App\IAppManager {
+    public function __construct(private string $version = '0.1.12') {}
+    public function getAppVersion(string $appId, bool $useCache = true): string {
+        return $this->version;
+    }
+}
+
+final class FakeUrlGenerator implements \OCP\IURLGenerator {
+    public function linkToRoute(string $routeName, array $arguments = []): string {
+        return '/apps/flz_organization/route/' . $routeName;
+    }
+    public function linkToRouteAbsolute(string $routeName, array $arguments = []): string {
+        return 'https://example.test/apps/flz_organization/route/' . $routeName;
+    }
+    public function linkToOCSRouteAbsolute(string $routeName, array $arguments = []): string {
+        return 'https://example.test/ocs/v2.php/' . $routeName;
+    }
+    public function linkTo(string $app, string $file, array $args = []): string {
+        return '/apps/' . $app . '/' . $file;
+    }
+    public function imagePath(string $app, string $image): string {
+        return '/apps/' . $app . '/img/' . $image;
+    }
+    public function getAbsoluteURL(string $url): string {
+        return 'https://example.test' . $url;
+    }
+    public function linkToDocs(string $key): string {
+        return 'https://docs.example.test/' . $key;
+    }
+    public function linkToDefaultPageUrl(): string {
+        return '/apps/dashboard/';
+    }
+    public function getBaseUrl(): string {
+        return 'https://example.test';
+    }
+    public function getWebroot(): string {
+        return '';
+    }
+    public function linkToRemote(string $service, string $path = ''): string {
+        return 'https://example.test/remote/' . $service . $path;
+    }
+    public function getLogoutUrl(): string {
+        return '/logout';
+    }
+}

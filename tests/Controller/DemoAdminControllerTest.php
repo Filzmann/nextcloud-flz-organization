@@ -31,7 +31,7 @@ function makeDemoAdminController(?FakeUser $user, bool $admin, FakeAppConfig $co
     if ($user !== null) {
         $groups->admins[$user->getUID()] = $admin;
     }
-    return new DemoAdminController(new class implements IRequest {}, new FakeUserSession($user), $groups, $pack, $logger);
+    return new DemoAdminController(new class implements IRequest { public function getParam(string $key, mixed $default = null): mixed { return $default; } }, new FakeUserSession($user), $groups, $pack, $logger);
 }
 
 // --- Negativ: Nicht-Admin -> 403, keine Mutation ---

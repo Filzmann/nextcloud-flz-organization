@@ -39,7 +39,7 @@ function makeToggleController(
         $logger,
         new FakeTimeFactory(),
     );
-    return new DemoContentAdminController(new class implements IRequest {}, $service);
+    return new DemoContentAdminController(new class implements IRequest { public function getParam(string $key, mixed $default = null): mixed { return $default; } }, $service);
 }
 
 // --- Positiv: DPO schaltet -> 200, genau ein Event mit Zielzustand, Audit ---
