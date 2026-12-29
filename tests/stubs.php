@@ -18,6 +18,21 @@ namespace OCP {
         public function getSystemValueString(string $key, string $default = ''): string;
     }
 
+    interface IURLGenerator {
+        public function linkToRoute(string $routeName, array $arguments = []): string;
+        public function linkToRouteAbsolute(string $routeName, array $arguments = []): string;
+        public function linkToOCSRouteAbsolute(string $routeName, array $arguments = []): string;
+        public function linkTo(string $app, string $file, array $args = []): string;
+        public function imagePath(string $app, string $image): string;
+        public function getAbsoluteURL(string $url): string;
+        public function linkToDocs(string $key): string;
+        public function linkToDefaultPageUrl(): string;
+        public function getBaseUrl(): string;
+        public function getWebroot(): string;
+        public function linkToRemote(string $service, string $path = ''): string;
+        public function getLogoutUrl(): string;
+    }
+
     interface IL10N {
         public function t(string $text, array $parameters = []): string;
     }

@@ -17,7 +17,7 @@ $demoContent = $_['demoContent'] ?? ['active' => false, 'canToggle' => false, 'g
                aria-checked="<?php p($demoContent['active'] ? 'true' : 'false'); ?>"
                <?php if ($demoContent['active']) { echo 'checked'; } ?>
                <?php if (!$demoContent['canToggle']) { echo 'disabled'; } ?>
-               data-url="<?php p(link_to('flz_organization', 'admin/demo-content/state')); ?>">
+               data-url="<?php p($_['urls']['demoContentState']); ?>">
         <label for="flz-org-demo-content-switch"><?php p($l->t('Demo-Content systemweit aktivieren')); ?></label>
     </div>
     <p class="flz-org-demo-hint"><?php

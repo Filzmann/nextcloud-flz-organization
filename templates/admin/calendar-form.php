@@ -26,7 +26,7 @@ style('flz_organization', 'admin');
         </div>
     <?php endif; ?>
     
-    <form method="post" action="<?php print_unescaped(link_to('flz_organization', 'admin/calendar/save')); ?>">
+    <form method="post" action="<?php print_unescaped($_['urls']['saveCalendar']); ?>">
         <input type="hidden" name="requesttoken" value="<?php p($_['requesttoken']); ?>" />
         
         <div class="form-section">
@@ -70,7 +70,7 @@ style('flz_organization', 'admin');
             <button type="submit" class="button button--primary">
                 <?php p($l->t('Kalenderkontext speichern')); ?>
             </button>
-            <a href="<?php print_unescaped(link_to('flz_organization', 'admin')); ?>" 
+            <a href="<?php print_unescaped($_['urls']['index']); ?>" 
                class="button button--secondary">
                 <?php p($l->t('Zurück zur Übersicht')); ?>
             </a>

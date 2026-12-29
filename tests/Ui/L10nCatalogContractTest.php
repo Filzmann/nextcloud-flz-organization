@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 $root = dirname(__DIR__, 2);
 $catalogs = [];
-foreach (['en', 'en_GB'] as $locale) {
+// Suite-weiter Katalogvertrag (vgl. flzplaner/flzurlaub/flzbqplanung): neben den
+// englischen Bonus-Katalogen müssen auch die deutschen Kataloge de + de_DE
+// vollständig gepflegt sein (Identitätsabbildung der deutschen Quelltexte).
+foreach (['en', 'en_GB', 'de', 'de_DE'] as $locale) {
     $file = "{$root}/l10n/{$locale}.json";
     if (!is_file($file)) {
         throw new RuntimeException("L10N-Katalog fehlt: l10n/{$locale}.json");

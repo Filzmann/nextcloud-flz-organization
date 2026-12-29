@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace OCA\FlzOrganization\Organization;
 
 use InvalidArgumentException;
+use OCA\FlzOrganization\Vendor\Filzmann\Shared\Organization\V1\TeamGroupCodec;
 
 /**
  * Zweck: Hält den validierten, app-übergreifenden Vertrag der FLZ-Organisation.
@@ -112,7 +113,7 @@ final class OrganizationDefinition {
     public function normalizeTeamCode(string $teamCode): string {
         $teamCode = trim($teamCode);
         $maxLength = $this->teamCodeMaxLength();
-        if (!preg_match('/^[\p{L}\p{N}]{1,' . $maxLength . '}$/u', $teamCode)) {
+        if (!TeamGroupCodec::isValidTeamCode($teamCode, $maxLength)) {
             throw new InvalidArgumentException("Teamkürzel dürfen höchstens {$maxLength} Buchstaben oder Ziffern enthalten; Umlaute sind erlaubt.");
         }
         return $teamCode;

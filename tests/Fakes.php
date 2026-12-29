@@ -258,3 +258,42 @@ final class FakeUserSession implements \OCP\IUserSession {
     public function getUser(): ?\OCP\IUser { return $this->user; }
 }
 
+
+final class FakeUrlGenerator implements \OCP\IURLGenerator {
+    public function linkToRoute(string $routeName, array $arguments = []): string {
+        return '/apps/flz_organization/route/' . $routeName;
+    }
+    public function linkToRouteAbsolute(string $routeName, array $arguments = []): string {
+        return 'https://example.test/apps/flz_organization/route/' . $routeName;
+    }
+    public function linkToOCSRouteAbsolute(string $routeName, array $arguments = []): string {
+        return 'https://example.test/ocs/v2.php/' . $routeName;
+    }
+    public function linkTo(string $app, string $file, array $args = []): string {
+        return '/apps/' . $app . '/' . $file;
+    }
+    public function imagePath(string $app, string $image): string {
+        return '/apps/' . $app . '/img/' . $image;
+    }
+    public function getAbsoluteURL(string $url): string {
+        return 'https://example.test' . $url;
+    }
+    public function linkToDocs(string $key): string {
+        return 'https://docs.example.test/' . $key;
+    }
+    public function linkToDefaultPageUrl(): string {
+        return '/apps/dashboard/';
+    }
+    public function getBaseUrl(): string {
+        return 'https://example.test';
+    }
+    public function getWebroot(): string {
+        return '';
+    }
+    public function linkToRemote(string $service, string $path = ''): string {
+        return 'https://example.test/remote/' . $service . $path;
+    }
+    public function getLogoutUrl(): string {
+        return '/logout';
+    }
+}

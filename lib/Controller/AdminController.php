@@ -12,6 +12,7 @@ use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\IGroupManager;
 use OCP\IRequest;
+use OCP\IURLGenerator;
 
 /**
  * Controller für die Admin-Oberfläche der flz_organization App.
@@ -29,9 +30,30 @@ class AdminController extends Controller
         private IGroupManager $groupManager,
         private DemoContentToggleService $demoContentToggle,
         private OrganizationDemoPackService $demoPack,
+        private IURLGenerator $url,
     )
     {
         parent::__construct('flz_organization', $request);
+    }
+
+    /**
+     * Interne Admin-URLs kanonisch über IURLGenerator (link_to/link_to_route sind in
+     * Templates dieser NC-Version nicht als Funktions-Helper verfügbar bzw. liefern
+     * kaputte Pfade — 2026-12-29, Simon).
+     * @return array<string,string>
+     */
+    private function adminUrls(): array
+    {
+        return [
+            'index' => $this->url->linkToRoute('flz_organization.admin.index'),
+            'organizationForm' => $this->url->linkToRoute('flz_organization.admin.organizationForm'),
+            'saveOrganization' => $this->url->linkToRoute('flz_organization.admin.saveOrganization'),
+            'calendarForm' => $this->url->linkToRoute('flz_organization.admin.calendarForm'),
+            'saveCalendar' => $this->url->linkToRoute('flz_organization.admin.saveCalendar'),
+            'demoContentState' => $this->url->linkToRoute('flz_organization.demo_content_admin.setState'),
+            'demoInstall' => $this->url->linkToRoute('flz_organization.demo_admin.install'),
+            'demoCleanup' => $this->url->linkToRoute('flz_organization.demo_admin.cleanup'),
+        ];
     }
 
     /**
@@ -69,6 +91,7 @@ class AdminController extends Controller
             'flz_organization',
             'admin/index',
             [
+                'urls' => $this->adminUrls(),
                 'status' => $status,
                 // Demo-Content (DC-01): UI-Hinweis nur — die Autorisierung erfolgt serverseitig bei jeder Aktion.
                 'demoContent' => [
@@ -82,7 +105,7 @@ class AdminController extends Controller
                     'active' => $this->demoPack->isActive(),
                 ],
             ],
-            TemplateResponse::RENDER_AS_GUEST
+            TemplateResponse::RENDER_AS_USER
         );
     }
 
@@ -98,10 +121,11 @@ class AdminController extends Controller
             'flz_organization',
             'admin/organization-form',
             [
+                'urls' => $this->adminUrls(),
                 'definition' => $definition->toArray(),
                 'groupOptions' => $this->groupOptions($definition->toArray()),
             ],
-            TemplateResponse::RENDER_AS_GUEST
+            TemplateResponse::RENDER_AS_USER
         );
     }
 
@@ -118,11 +142,12 @@ class AdminController extends Controller
                 'flz_organization',
                 'admin/organization-form',
                 [
+                    'urls' => $this->adminUrls(),
                     'definition' => $data,
                     'errors' => $result['errors'],
                     'groupOptions' => $this->groupOptions(is_array($data) ? $data : []),
                 ],
-                TemplateResponse::RENDER_AS_GUEST
+                TemplateResponse::RENDER_AS_USER
             );
         }
         
@@ -134,7 +159,7 @@ class AdminController extends Controller
                 'saved' => true,
                 'groupOptions' => $this->groupOptions($result['definition']->toArray()),
             ],
-            TemplateResponse::RENDER_AS_GUEST
+            TemplateResponse::RENDER_AS_USER
         );
     }
 
@@ -150,9 +175,10 @@ class AdminController extends Controller
             'flz_organization',
             'admin/calendar-form',
             [
+                'urls' => $this->adminUrls(),
                 'context' => $context->toArray(),
             ],
-            TemplateResponse::RENDER_AS_GUEST
+            TemplateResponse::RENDER_AS_USER
         );
     }
 
@@ -169,10 +195,11 @@ class AdminController extends Controller
                 'flz_organization',
                 'admin/calendar-form',
                 [
+                    'urls' => $this->adminUrls(),
                     'context' => $data,
                     'errors' => $result['errors'],
                 ],
-                TemplateResponse::RENDER_AS_GUEST
+                TemplateResponse::RENDER_AS_USER
             );
         }
         
@@ -180,10 +207,11 @@ class AdminController extends Controller
             'flz_organization',
             'admin/calendar-form',
             [
+                'urls' => $this->adminUrls(),
                 'context' => $result['context']->toArray(),
                 'saved' => true,
             ],
-            TemplateResponse::RENDER_AS_GUEST
+            TemplateResponse::RENDER_AS_USER
         );
     }
 }

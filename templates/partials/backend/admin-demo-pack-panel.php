@@ -14,10 +14,10 @@ $demoPack = $_['demoPack'] ?? ['active' => false];
     <p id="flz-org-demo-pack-notice" class="flz-org-demo-notice" role="alert" aria-live="assertive" hidden></p>
     <p>
         <label class="flz-org-demo-confirm"><input id="flz-org-demo-install-confirm" type="checkbox"> <?php p($l->t('Ich bestätige die Installation synthetischer Demodaten.')); ?></label>
-        <button id="flz-org-demo-install" type="button" class="primary" disabled data-url="<?php p(link_to('flz_organization', 'admin/demo-pack/install')); ?>"><?php p($l->t('Organisationsdemo installieren')); ?></button>
+        <button id="flz-org-demo-install" type="button" class="primary" disabled data-url="<?php p($_['urls']['demoInstall']); ?>"><?php p($l->t('Organisationsdemo installieren')); ?></button>
     </p>
     <p>
         <label class="flz-org-demo-confirm"><input id="flz-org-demo-cleanup-confirm" type="checkbox"> <?php p($l->t('Ich bestätige die Entfernung der synthetischen Demodaten.')); ?></label>
-        <button id="flz-org-demo-cleanup" type="button" disabled data-url="<?php p(link_to('flz_organization', 'admin/demo-pack/cleanup')); ?>"><?php p($l->t('Organisationsdemo entfernen')); ?></button>
+        <button id="flz-org-demo-cleanup" type="button" disabled data-url="<?php p($_['urls']['demoCleanup']); ?>"><?php p($l->t('Organisationsdemo entfernen')); ?></button>
     </p>
 </section>

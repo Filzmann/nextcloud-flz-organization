@@ -19,6 +19,7 @@ $tests =
     __DIR__ . '/Contract/ScheduleConflictEventV1ContractTest.php',
     __DIR__ . '/Contract/IntegrationCapabilityEventV1ContractTest.php',
     __DIR__ . '/Contract/AdminRouteSecurityContractTest.php',
+    __DIR__ . '/Contract/AdminEntryContractTest.php',
     __DIR__ . '/Organization/OrganizationDefinitionContractTest.php',
     __DIR__ . '/Service/OrganizationRuntimeTest.php',
     __DIR__ . '/Service/CalendarRuntimeTest.php',

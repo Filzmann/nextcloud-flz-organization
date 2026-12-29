@@ -26,7 +26,7 @@ style('flz_organization', 'admin');
                     <span><?php p($_['status']['organization']['persisted'] ? $l->t('Ja') : $l->t('Nein')); ?></span>
                 </p>
                 <p>
-                    <a href="<?php print_unescaped(link_to('flz_organization', 'admin/organization')); ?>" 
+                    <a href="<?php print_unescaped($_['urls']['organizationForm']); ?>" 
                        class="button">
                         <?php p($l->t('Organisation konfigurieren')); ?>
                     </a>
@@ -48,7 +48,7 @@ style('flz_organization', 'admin');
                     <span><?php p($_['status']['calendar']['timezone']); ?></span>
                 </p>
                 <p>
-                    <a href="<?php print_unescaped(link_to('flz_organization', 'admin/calendar')); ?>" 
+                    <a href="<?php print_unescaped($_['urls']['calendarForm']); ?>" 
                        class="button">
                         <?php p($l->t('Kalender konfigurieren')); ?>
                     </a>

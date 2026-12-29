@@ -18,6 +18,7 @@ use OCA\FlzOrganization\Tests\FakeSystemConfig;
 use OCA\FlzOrganization\Tests\FakeTimeFactory;
 use OCA\FlzOrganization\Tests\FakeUser;
 use OCA\FlzOrganization\Tests\FakeUserManager;
+use OCA\FlzOrganization\Tests\FakeUrlGenerator;
 use OCA\FlzOrganization\Tests\FakeUserSession;
 use OCA\FlzOrganization\Tests\RecordingEventDispatcher;
 use OCA\FlzOrganization\Tests\RecordingLogger;
@@ -58,7 +59,7 @@ $demoPack = new OrganizationDemoPackService(
     $organizationSettings,
     $config,
 );
-$controller = new AdminController($request, $adminService, $groupManager, $toggleService, $demoPack);
+$controller = new AdminController($request, $adminService, $groupManager, $toggleService, $demoPack, new FakeUrlGenerator());
 
 // Test 1: index liefert die Übersichtsseite der eigenen App mit Statusdaten.
 $response = $controller->index();
@@ -154,7 +155,7 @@ $toggleAdmin = new DemoContentToggleService(
     new RecordingLogger(),
     new FakeTimeFactory(),
 );
-$controllerAdmin = new AdminController($request, $adminService, $gmAdmin, $toggleAdmin, $demoPack);
+$controllerAdmin = new AdminController($request, $adminService, $gmAdmin, $toggleAdmin, $demoPack, new FakeUrlGenerator());
 $paramsAdmin = $controllerAdmin->index()->getParams()['demoContent'];
 assertSame(true, $paramsAdmin['canToggle'] ?? null, 'Admin must get canToggle=true while the DPO group does not exist.');
 assertSame(false, $paramsAdmin['dpoExists'] ?? null, 'dpoExists must be false while the DPO group does not exist.');
@@ -171,7 +172,7 @@ $toggleDpo = new DemoContentToggleService(
     new RecordingLogger(),
     new FakeTimeFactory(),
 );
-$controllerDpo = new AdminController($request, $adminService, $gmDpo, $toggleDpo, $demoPack);
+$controllerDpo = new AdminController($request, $adminService, $gmDpo, $toggleDpo, $demoPack, new FakeUrlGenerator());
 $paramsDpo = $controllerDpo->index()->getParams()['demoContent'];
 assertSame(false, $paramsDpo['canToggle'] ?? null, 'Admin alone must get canToggle=false once a DPO exists.');
 assertSame(true, $paramsDpo['dpoExists'] ?? null, 'dpoExists must be true once the DPO group has a member.');
@@ -187,5 +188,5 @@ $toggleDpo2 = new DemoContentToggleService(
     new RecordingLogger(),
     new FakeTimeFactory(),
 );
-$controllerDpo2 = new AdminController($request, $adminService, $gmDpo2, $toggleDpo2, $demoPack);
+$controllerDpo2 = new AdminController($request, $adminService, $gmDpo2, $toggleDpo2, $demoPack, new FakeUrlGenerator());
 assertSame(true, $controllerDpo2->index()->getParams()['demoContent']['canToggle'] ?? null, 'A DPO member must get canToggle=true.');

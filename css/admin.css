@@ -1,9 +1,24 @@
 /* Organization Services Admin Styles */
 
+/* Globaler UI-Vertrag (docs/architecture.md, UI und Accessibility / Skill
+   work-in-nextcloud-app): Der direkte App-Root ist der vertikale Scrollcontainer
+   mit opakem Nextcloud-Hintergrund; breite Tabellen scrollen nur in einem inneren
+   Wrapper. Core-Selektoren (#content, body) werden nicht überschrieben.
+   max-width bleibt nur als begründete Ausnahme für die Admin-Formulare erhalten.
+   scrollbar-gutter: stable verhindert Layout-Sprung beim Erscheinen der Leiste. */
 .app-flz_organization.admin-settings {
+    box-sizing: border-box;
+    width: 100%;
     max-width: 1200px;
-    margin: 20px auto;
+    height: 100%;
+    min-height: 0;
+    margin: 0 auto;
     padding: 20px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-gutter: stable;
+    background: var(--color-main-background);
+    color: var(--color-main-text);
 }
 
 .app-flz_organization.admin-settings h2 {
