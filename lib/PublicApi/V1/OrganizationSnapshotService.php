@@ -18,15 +18,15 @@ final class OrganizationSnapshotService {
         }
         $roles = [];
         foreach ($definition->roles() as $key => $role) {
-            $roles[$key] = ['groupId' => $role['groupId'], 'label' => $role['label']];
+            $roles[$key] = ['groupId' => $role['groupId'], 'label' => $role['label'], 'shortLabel' => $role['shortLabel'] ?? $role['label']];
         }
         $areas = [];
         foreach ($definition->areas() as $key => $area) {
-            $areas[$key] = ['groupId' => $area['groupId'], 'label' => $area['label']];
+            $areas[$key] = ['groupId' => $area['groupId'], 'label' => $area['label'], 'shortLabel' => $area['shortLabel'] ?? $area['label']];
         }
         $identityGroups = [];
         foreach ($definition->identityGroups() as $key => $identityGroup) {
-            $identityGroups[$key] = ['groupId' => $identityGroup['groupId'], 'label' => $identityGroup['label']];
+            $identityGroups[$key] = ['groupId' => $identityGroup['groupId'], 'label' => $identityGroup['label'], 'shortLabel' => $identityGroup['shortLabel'] ?? $identityGroup['label']];
         }
         return new OrganizationSnapshot(true, $definitionVersion, $roles, $areas, $identityGroups, $definition->toArray());
     }

@@ -67,8 +67,17 @@ $legacy = $defaults->toArray();
 $legacy['version'] = 1;
 unset($legacy['identityGroups'], $legacy['diagramOrder']);
 $migrated = OrganizationDefinition::get($legacy);
-assertSame(5, $migrated->toArray()['version'], 'Migration muss auf Version 5 enden.');
+assertSame(6, $migrated->toArray()['version'], 'Migration muss auf Version 6 enden (additiv: privacy_officer-Identität ergänzt).');
 assertTrue(isset($migrated->identityGroups()['works_council_member']), 'Migration muss die BR-Identitätsgruppe ergänzen.');
+assertSame('DSB', $migrated->identityGroups()['privacy_officer']['shortLabel'] ?? null, 'Migration muss die DSB-Identität additiv ergänzen (v5 → v6).');
+
+// Bestandsdefinition v5: privacy_officer wird additiv nachgereicht, bestehende Einträge bleiben erhalten
+$v5 = $defaults->toArray();
+$v5['version'] = 5;
+$v5['identityGroups']['works_council_member']['groupId'] = 'BR-Alt';
+$migratedV5 = OrganizationDefinition::get($v5);
+assertSame('BR-Alt', $migratedV5->identityGroups()['works_council_member']['groupId'], 'Migration darf bestehende Identitätsgruppen nicht überschreiben.');
+assertSame('DSB', $migratedV5->identityGroups()['privacy_officer']['shortLabel'] ?? null, 'v5-Bestand bekommt privacy_officer additiv.');
 assertTrue(isset($migrated->roles()['payroll']), 'Migration muss die Lohn-Rolle ergänzen.');
 
 $badVersion = $defaults->toArray();

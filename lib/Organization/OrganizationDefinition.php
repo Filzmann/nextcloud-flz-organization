@@ -30,18 +30,18 @@ final class OrganizationDefinition {
      */
     public static function defaults(?array $detectedIdentityGroupIds = null): self {
         return self::get([
-            'version' => 5,
+            'version' => 6,
             'teamGroupPrefix' => 'ASN-',
             'teamLabelPrefix' => 'Assistenzteam',
             'teamCodeMaxLength' => 16,
             'staffBlockLabel' => 'Geschäftsführung, Leitungen und Stabsstellen',
             'roles' => [
-                'gf_as' => self::role('GF-AS', 'Geschäftsführung Assistenz', 10, staffBlock: true, singleOccupant: true),
-                'pdl' => self::role('PDL', 'Pflegedienstleitung', 20, staffBlock: true, singleOccupant: true),
+                'gf_as' => self::role('GF-AS', 'Geschäftsführung Assistenz', 10, staffBlock: true, singleOccupant: true, shortLabel: 'GF-AS'),
+                'pdl' => self::role('PDL', 'Pflegedienstleitung', 20, staffBlock: true, singleOccupant: true, shortLabel: 'PDL'),
                 'staff_hr' => self::role('Stab-HR', 'Stabsstelle HR', 30, peerEnabled: true, staffBlock: true),
                 'staff_qmb' => self::role('Stab-QMB', 'Stabsstelle Qualitätsmanagement', 40, peerEnabled: true, staffBlock: true),
-                'gf_digi' => self::role('GF-Digi', 'Geschäftsführung Digitales und Finanzen', 50, staffBlock: true, singleOccupant: true),
-                'assistant_gf_digi' => self::role('AsdGF-Digi', 'Assistenz der Geschäftsführung Digitalisierung', 60, staffBlock: true, singleOccupant: true),
+                'gf_digi' => self::role('GF-Digi', 'Geschäftsführung Digitales und Finanzen', 50, staffBlock: true, singleOccupant: true, shortLabel: 'GF-Digi'),
+                'assistant_gf_digi' => self::role('AsdGF-Digi', 'Assistenz der Geschäftsführung Digitalisierung', 60, staffBlock: true, singleOccupant: true, shortLabel: 'AsdGF-Digi'),
                 'finance_lead' => self::role('Leitung-Finanzen-Lohn', 'Leitung Finanzen und Lohn', 70, staffBlock: true, singleOccupant: true),
                 'finance' => self::role('Finanzen', 'Finanzen', 80, peerEnabled: true, staffBlock: true),
                 'payroll' => self::role('Lohn', 'Lohn', 85, peerEnabled: true, staffBlock: true),
@@ -49,10 +49,10 @@ final class OrganizationDefinition {
                 'fleet_management' => self::role('Fahrzeugverwaltung', 'Fahrzeugverwaltung', 95),
                 'secretariat' => self::role('Sekretariat', 'Sekretariat', 100, peerEnabled: true, staffBlock: true),
                 'reception' => self::role('Empfang', 'Empfang', 105),
-                'bl' => self::role('BL', 'Büroleitung', 200, areaScoped: true, managementAreaScoped: true, singleOccupant: true),
-                'deputy_bl' => self::role('StvBL', 'Stellvertretende Büroleitung', 210, areaScoped: true, managementAreaScoped: true, singleOccupant: true),
+                'bl' => self::role('BL', 'Büroleitung', 200, areaScoped: true, managementAreaScoped: true, singleOccupant: true, shortLabel: 'BL'),
+                'deputy_bl' => self::role('StvBL', 'Stellvertretende Büroleitung', 210, areaScoped: true, managementAreaScoped: true, singleOccupant: true, shortLabel: 'stv. BL'),
                 'office' => self::role('Buero', 'Büromitarbeiter*innen', 230, areaScoped: true, peerEnabled: true, shortLabel: 'BO'),
-                'deputy_pdl' => self::role('StvPDL', 'Stellvertretende Pflegedienstleitung', 235, singleOccupant: true),
+                'deputy_pdl' => self::role('StvPDL', 'Stellvertretende Pflegedienstleitung', 235, singleOccupant: true, shortLabel: 'stv. PDL'),
                 'care_office' => self::role('Bueroorganisation-Pflege', 'Büroorganisation Pflege', 237, shortLabel: 'BO-Pflege'),
                 'eb' => self::role('EB', 'Einsatzbegleitung', 220, areaScoped: true, peerEnabled: true, shortLabel: 'EB'),
                 'pfk' => self::role('PFK', 'Pflegefachkraft', 240, peerEnabled: true, shortLabel: 'PFK'),
@@ -205,8 +205,8 @@ final class OrganizationDefinition {
     /** Ergänzt veröffentlichte Organisationsversionen ausschließlich additiv. */
     private static function migrate(array $data): array {
         $version = (int)($data['version'] ?? 1);
-        if ($version === 5) return $data;
-        if (!in_array($version, [1, 2, 3, 4], true)) throw new InvalidArgumentException("Organisationsversion {$version} wird nicht unterstützt.");
+        if ($version === 6) return $data;
+        if (!in_array($version, [1, 2, 3, 4, 5], true)) throw new InvalidArgumentException("Organisationsversion {$version} wird nicht unterstützt.");
         if (!isset($data['roles'], $data['areas'], $data['hierarchy'], $data['organizationTeams']) || !is_array($data['roles']) || !is_array($data['areas']) || !is_array($data['hierarchy']) || !is_array($data['organizationTeams'])) return $data;
 
         if ($version === 1) {
@@ -251,6 +251,25 @@ final class OrganizationDefinition {
         if ($version === 4) {
             $data['identityGroups'] = self::defaultIdentityGroups();
             $version = 5;
+        }
+
+        if ($version === 5) {
+            // Additiv: neue Identitätsgruppen (z. B. privacy_officer) in Bestandsdefinitionen ergänzen (2026-12-29).
+            foreach (self::defaultIdentityGroups() as $identityKey => $identityDefault) {
+                if (!isset($data['identityGroups'][$identityKey])) {
+                    $data['identityGroups'][$identityKey] = $identityDefault;
+                }
+            }
+            // Additiv: neue Rollen-Kürzel nur nachtragen, wenn das bestehende Kürzel
+            // noch dem Anzeigenamen entspricht (Admin-Anpassungen bleiben erhalten).
+            $newRoleShortLabels = ['gf_as' => 'GF-AS', 'pdl' => 'PDL', 'deputy_pdl' => 'stv. PDL', 'gf_digi' => 'GF-Digi', 'assistant_gf_digi' => 'AsdGF-Digi', 'bl' => 'BL', 'deputy_bl' => 'stv. BL'];
+            foreach ($newRoleShortLabels as $roleKey => $shortLabel) {
+                $role = $data['roles'][$roleKey] ?? null;
+                if (is_array($role) && (($role['shortLabel'] ?? $role['label'] ?? '') === ($role['label'] ?? ''))) {
+                    $data['roles'][$roleKey]['shortLabel'] = $shortLabel;
+                }
+            }
+            $version = 6;
         }
 
         $data['version'] = $version;
@@ -339,6 +358,7 @@ final class OrganizationDefinition {
             $identityGroups[(string)$key] = [
                 'groupId' => $groupId,
                 'label' => self::text($identityGroup['label'] ?? '', "Anzeigename der Identität {$key}", 120),
+                'shortLabel' => self::text($identityGroup['shortLabel'] ?? $identityGroup['label'] ?? '', "Kürzel der Identität {$key}", 120),
             ];
         }
         if (!isset($identityGroups['works_council_member'])) throw new InvalidArgumentException('Die kanonische Betriebsratsmitgliedschaft fehlt.');
@@ -391,7 +411,7 @@ final class OrganizationDefinition {
         }
 
         return [
-            'version' => 5,
+            'version' => 6,
             'teamGroupPrefix' => $teamGroupPrefix,
             'teamLabelPrefix' => $teamLabelPrefix,
             'teamCodeMaxLength' => $teamCodeMaxLength,
@@ -412,9 +432,10 @@ final class OrganizationDefinition {
      */
     private static function defaultIdentityGroups(?array $detectedIdentityGroupIds = null): array {
         $defaults = [
-            'works_council_member' => ['groupId' => 'BR-Mitglieder', 'label' => 'Betriebsratsmitglieder'],
-            'works_council_chair' => ['groupId' => 'BR-Vorsitzende', 'label' => 'Betriebsratsvorsitzende'],
-            'works_council_deputy' => ['groupId' => 'BR-Stellvertreter', 'label' => 'Stellvertretende Betriebsratsvorsitzende'],
+            'works_council_member' => ['groupId' => 'BR-Mitglieder', 'label' => 'Betriebsratsmitglieder', 'shortLabel' => 'BR'],
+            'works_council_chair' => ['groupId' => 'BR-Vorsitzende', 'label' => 'Betriebsratsvorsitzende', 'shortLabel' => 'BR-Vors.'],
+            'works_council_deputy' => ['groupId' => 'BR-Stellvertreter', 'label' => 'Stellvertretende Betriebsratsvorsitzende', 'shortLabel' => 'BR-Stv.'],
+            'privacy_officer' => ['groupId' => 'Datenschutzbeauftragte', 'label' => 'Datenschutzbeauftragte', 'shortLabel' => 'DSB'],
         ];
         foreach ($defaults as $key => $entry) {
             $detected = $detectedIdentityGroupIds[$key] ?? null;
