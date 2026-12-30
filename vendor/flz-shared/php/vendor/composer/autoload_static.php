@@ -4,7 +4,7 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInitFlzOrganizationFlzShared2fa18959b1fadab2
+class ComposerStaticInitFlzOrganizationFlzShared4d6370c0e744e42f
 {
     public static $prefixLengthsPsr4 = array (
         'O' => 
@@ -27,6 +27,7 @@ class ComposerStaticInitFlzOrganizationFlzShared2fa18959b1fadab2
         'OCA\\FlzOrganization\\Vendor\\Filzmann\\Shared\\AdminAccess\\TemporaryAdminAccessChecker' => __DIR__ . '/../..' . '/src/AdminAccess/TemporaryAdminAccessChecker.php',
         'OCA\\FlzOrganization\\Vendor\\Filzmann\\Shared\\AdminAccess\\TemporaryAdminAccessController' => __DIR__ . '/../..' . '/src/AdminAccess/TemporaryAdminAccessController.php',
         'OCA\\FlzOrganization\\Vendor\\Filzmann\\Shared\\AdminAccess\\TemporaryAdminAccessDeniedException' => __DIR__ . '/../..' . '/src/AdminAccess/TemporaryAdminAccessDeniedException.php',
+        'OCA\\FlzOrganization\\Vendor\\Filzmann\\Shared\\AdminAccess\\TemporaryAdminAccessHistoryViewerPolicy' => __DIR__ . '/../..' . '/src/AdminAccess/TemporaryAdminAccessHistoryViewerPolicy.php',
         'OCA\\FlzOrganization\\Vendor\\Filzmann\\Shared\\AdminAccess\\TemporaryAdminAccessManager' => __DIR__ . '/../..' . '/src/AdminAccess/TemporaryAdminAccessManager.php',
         'OCA\\FlzOrganization\\Vendor\\Filzmann\\Shared\\AdminAccess\\TemporaryAdminAccessManagerPolicy' => __DIR__ . '/../..' . '/src/AdminAccess/TemporaryAdminAccessManagerPolicy.php',
         'OCA\\FlzOrganization\\Vendor\\Filzmann\\Shared\\AdminAccess\\TemporaryAdminAccessRepositoryInterface' => __DIR__ . '/../..' . '/src/AdminAccess/TemporaryAdminAccessRepositoryInterface.php',
@@ -39,6 +40,7 @@ class ComposerStaticInitFlzOrganizationFlzShared2fa18959b1fadab2
         'OCA\\FlzOrganization\\Vendor\\Filzmann\\Shared\\Html\\AllowlistHtmlSanitizer' => __DIR__ . '/../..' . '/src/Html/AllowlistHtmlSanitizer.php',
         'OCA\\FlzOrganization\\Vendor\\Filzmann\\Shared\\Model\\ModelApiTrait' => __DIR__ . '/../..' . '/src/Model/ModelApiTrait.php',
         'OCA\\FlzOrganization\\Vendor\\Filzmann\\Shared\\Organization\\V1\\OrganizationDefinitionSnapshot' => __DIR__ . '/../..' . '/src/Organization/V1/OrganizationDefinitionSnapshot.php',
+        'OCA\\FlzOrganization\\Vendor\\Filzmann\\Shared\\Organization\\V1\\OrganizationSnapshotClient' => __DIR__ . '/../..' . '/src/Organization/V1/OrganizationSnapshotClient.php',
         'OCA\\FlzOrganization\\Vendor\\Filzmann\\Shared\\Organization\\V1\\TeamGroupCodec' => __DIR__ . '/../..' . '/src/Organization/V1/TeamGroupCodec.php',
         'OCA\\FlzOrganization\\Vendor\\Filzmann\\Shared\\Permission\\V1\\Contract' => __DIR__ . '/../..' . '/src/Permission/V1/Contract.php',
         'OCA\\FlzOrganization\\Vendor\\Filzmann\\Shared\\Permission\\V1\\GroupPermissionLine' => __DIR__ . '/../..' . '/src/Permission/V1/GroupPermissionLine.php',
@@ -60,9 +62,9 @@ class ComposerStaticInitFlzOrganizationFlzShared2fa18959b1fadab2
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInitFlzOrganizationFlzShared2fa18959b1fadab2::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInitFlzOrganizationFlzShared2fa18959b1fadab2::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInitFlzOrganizationFlzShared2fa18959b1fadab2::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInitFlzOrganizationFlzShared4d6370c0e744e42f::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInitFlzOrganizationFlzShared4d6370c0e744e42f::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInitFlzOrganizationFlzShared4d6370c0e744e42f::$classMap;
 
         }, null, ClassLoader::class);
     }
