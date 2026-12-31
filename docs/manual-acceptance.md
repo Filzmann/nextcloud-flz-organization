@@ -54,6 +54,20 @@ projektspezifischen Statusbegriffe dieses Formulars haben Vorrang.
 | R2 | Admin-Formulare für Organisationsdefinition und Kalenderkontext sind über die Admin-Navigation erreichbar und beschriftet. | HTTP 200 als Admin; Formulare mit Feldern (Rollen-Grid, Land/Region) sichtbar | [ ] bestanden [ ] fehlgeschlagen [ ] nicht geprüft [ ] nicht betroffen | |
 | R3 | Normales Konto sieht keinen App-Menü-Eintrag und erhält direkten Aufruf des Admin-Bereichs serverseitig verweigert. | HTTP 403 (GET und POST) für Nicht-Admin; 401 für Gäste; kein App-Inhalt sichtbar | [ ] bestanden [ ] fehlgeschlagen [ ] nicht geprüft [ ] nicht betroffen | |
 
+### Bedienungsregression Release 0.1.12 (2026-12-31)
+
+| Feld | Eintrag |
+|---|---|
+| Referenzstand (Release/Tag/Commit) | freigegebener Store-Release 0.1.2 (signiert, `flz_organization-store-0.1.2-signed.tar.gz`) → Kandidat 0.1.12 aus `main` `524f93b` |
+| Plattformversion (Nextcloud) | 35.0.4.3 (lokale DDEV-Runtime nextcloud-dev) |
+| Referenzstand freigegeben? | [x] ja — 0.1.2 ist live im Nextcloud App Store |
+| Betroffene Rollen | Nextcloud-Admin (Admin-Bereich der App) |
+| Betroffene Kernabläufe | R1, R2 (Admin-Übersicht und Formulare) — verändert: grafischer Organigramm-Editor statt reiner Hierarchie-Liste; Rollentabelle als editierbare Tabelle mit Drag'n'Drop/Position, Gruppen-Umbenennung per Stift-Overlay, Rollenschlüssel-Sperre bei Nutzung durch andere Apps |
+
+Wesentliche Änderung am erlernten Bedienablauf (Organigramm-Editor: Karten frei positionierbar, Verbindungen per Drag'n'Drop anlegbar/markierbar/löschbar, Bearbeitung pro Kasten über Edit-Overlay, Speichern bei Fokus-out, Hinzufügen/Löschen von Zeilen ohne Entfernung der Nextcloud-Gruppe, LDAP-Sicherheitsabfrage beim Gruppen-Umbenennen) wurde von Simon am 2026-12-31 ausdrücklich freigegeben („freigabe für organisation hiermit erteilt. die änderung ist gewollt“).
+
+Ergebnis: R1/R2 bestanden — DDEV nextcloud-dev (NC 35.0.4.3), Stand `main` `524f93b`, CDP-Browser-Tests im echten Chrome (Drag-Matrix: Kartenmitte/Zonen/freie Fläche, Kanten anlegen + Duplikat ablehnen, Löschen markierter Kanten ohne Reset), Versions-Bumps 0.1.7–0.1.12 jeweils mit `occ upgrade` in DDEV, aria-hidden-A11y-Fix verifiziert; PHP (`php tests/run.php`) und JS (`node tests/run-js.mjs`) grün. R3 bestanden (Admin-Grenze unverändert: 403/401 für Nicht-Admin/Gast). Bekannte Kosmetik: Stoppschild-Cursor trotz erlaubtem Drop in manchen Browsern — als Learning Candidate 2026-12-29 erfasst, kein Bedienungsregress.
+
 ## Staging-Pass 2026-12-08 (DDEV nextcloud-dev, NC 35.0.3.2, nach `occ upgrade`)
 
 - Admin-Route `/index.php/apps/flz_organization/admin` als admin HTTP 200 (Navigation `role=admin`; `/settings/admin/...` ist 403, da keine Settings-Section registriert — erwartet).
