@@ -38,7 +38,7 @@ namespace {
     $detectorEmpty = new BrRoleGroupDetector(detectionGroupManager(['ASN-C']));
     $serviceEmpty = new OrganizationSettingsService($configEmpty, $detectorEmpty);
     $identityEmpty = $serviceEmpty->state()['definition']->identityGroups();
-    assertSame('BR-Mitglieder', $identityEmpty['works_council_member']['groupId'], 'Default member group must stay without detection.');
+    assertSame('Betriebsrat', $identityEmpty['works_council_member']['groupId'], 'Default member group must stay without detection.');
     assertSame('BR-Vorsitzende', $identityEmpty['works_council_chair']['groupId'], 'Default chair group must stay without detection.');
 
     // Persistierte Definitionen werden nicht durch Detection überschrieben.

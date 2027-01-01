@@ -43,7 +43,7 @@ foreach (['flz-demo-organization-gf', 'flz-demo-organization-bl', 'flz-demo-orga
     assertTrue($users->get($uid) !== null, "Demokonto {$uid} muss existieren.");
 }
 $proposed = $result['accounts']['proposedGroups'] ?? [];
-foreach (['GF-AS', 'BL', 'Buero', 'EB', 'Bereich-Nordost', 'BR-Mitglieder'] as $gid) {
+foreach (['GF-AS', 'BL', 'Buero', 'EB', 'Bereich-Nordost', 'Betriebsrat'] as $gid) {
     assertTrue(!$groups->groupExists($gid), "Demogruppe {$gid} darf nicht automatisch angelegt werden.");
     assertTrue(in_array($gid, $proposed, true), "Demogruppe {$gid} muss als Neuanlage-Vorschlag gemeldet werden.");
 }
@@ -56,7 +56,7 @@ $state = $settings->state();
 assertSame(true, $state['persisted'], 'Die Demo-Definition muss persistiert sein.');
 assertSame('GF-AS', $state['definition']->roleGroupId('gf_as'), 'Die Demo-Definition muss Demo-Gruppen referenzieren.');
 assertSame('Bereich-Nordost', $state['definition']->areaGroupId('northeast'), 'Auch Bereiche müssen Demo-Gruppen referenzieren.');
-assertSame('BR-Mitglieder', $state['definition']->identityGroups()['works_council_member']['groupId'] ?? null, 'Auch Identitätsgruppen müssen Demo-Gruppen referenzieren.');
+assertSame('Betriebsrat', $state['definition']->identityGroups()['works_council_member']['groupId'] ?? null, 'Auch Identitätsgruppen müssen Demo-Gruppen referenzieren.');
 assertSame(true, $pack->isActive(), 'install() muss das Pack aktiv setzen.');
 assertSame(true, $config->getValueBool(Application::APP_ID, 'demo_content_active', false), 'setActive(true) muss 1:1 auf den AppConfig-Key abbilden.');
 assertTrue($config->has(Application::APP_ID, 'demo_pack_definition_backup'), 'install() muss die vorherige Definition sichern.');

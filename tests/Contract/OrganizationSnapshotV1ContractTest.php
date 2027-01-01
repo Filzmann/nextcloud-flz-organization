@@ -35,7 +35,7 @@ assertTrue($snapshot->isValid(), 'An explicitly persisted canonical definition m
 assertSame(Contract::VERSION, $snapshot->contractVersion(), 'Snapshot must advertise the app-wide V1 contract version.');
 assertSame($snapshot->checksum(), $provider->snapshot()->checksum(), 'Checksum must be stable for identical provider state.');
 assertSame($definition->roles()['office']['groupId'], $snapshot->roleGroupId('office'), 'Snapshot must expose semantic role mappings.');
-assertSame('BR-Mitglieder', $snapshot->identityGroupId('works_council_member'), 'Snapshot must expose the canonical works-council identity.');
+assertSame('Betriebsrat', $snapshot->identityGroupId('works_council_member'), 'Snapshot must expose the canonical works-council identity.');
 assertSame('PFK', $snapshot->roles()['pfk']['shortLabel'] ?? null, 'Snapshot must expose the configurable role short label (2026-12-29, Simon).');
 assertSame('BL', $snapshot->roles()['bl']['shortLabel'] ?? null, 'Role short labels come from the organization definition, not from consumers.');
 assertSame('NO', $snapshot->areas()['northeast']['shortLabel'] ?? null, 'Snapshot must expose the configurable area short label.');

@@ -24,7 +24,7 @@ $definition = $settings->save(OrganizationDefinition::defaults()->toArray());
 $snapshot = $snapshotService->snapshot();
 assertTrue($snapshot->isValid(), 'An explicitly persisted canonical definition must become available.');
 assertSame($definition->roles()['office']['groupId'], $snapshot->roleGroupId('office'), 'Snapshots must expose semantic role mappings.');
-assertSame('BR-Mitglieder', $snapshot->identityGroupId('works_council_member'), 'Snapshots must expose the canonical works-council membership identity.');
+assertSame('Betriebsrat', $snapshot->identityGroupId('works_council_member'), 'Snapshots must expose the canonical works-council membership identity.');
 assertSame($definition->toArray(), $snapshot->definition(), 'The public snapshot must expose the complete validated definition needed by calendar consumers.');
 assertSame([$definition->roles()['office']['groupId'], $definition->roles()['eb']['groupId'], $definition->roles()['pfk']['groupId']], $authorizationService->peerGroups(OrganizationAuthorizationService::SCOPE_CALENDAR_EDIT), 'The public authorization service must expose only enabled calendar peer groups.');
 
