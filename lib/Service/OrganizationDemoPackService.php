@@ -32,7 +32,7 @@ final class OrganizationDemoPackService implements DemoContentPackInterface {
     private const BACKUP_KEY = 'demo_pack_definition_backup';
     private const BACKUP_NONE = "\0none";
     // Die Demo-Definition verwendet die realen Rollennamen (GF-AS, BL, Buero, EB,
-    // Bereich-Nordost, BR-Mitglieder ...), damit die Gruppen produktiv weiterverwendet
+    // Bereich-Nordost, Betriebsrat ...), damit die Gruppen produktiv weiterverwendet
     // werden können und nicht als Demo-Gruppen erkennbar sind.
 
     public function __construct(

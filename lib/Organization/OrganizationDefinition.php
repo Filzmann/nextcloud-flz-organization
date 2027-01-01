@@ -458,7 +458,7 @@ final class OrganizationDefinition {
      */
     private static function defaultIdentityGroups(?array $detectedIdentityGroupIds = null): array {
         $defaults = [
-            'works_council_member' => ['groupId' => 'BR-Mitglieder', 'label' => 'Betriebsratsmitglieder', 'shortLabel' => 'BR'],
+            'works_council_member' => ['groupId' => 'Betriebsrat', 'label' => 'Betriebsratsmitglieder', 'shortLabel' => 'BR'],
             'works_council_chair' => ['groupId' => 'BR-Vorsitzende', 'label' => 'Betriebsratsvorsitzende', 'shortLabel' => 'BR-Vors.'],
             'works_council_deputy' => ['groupId' => 'BR-Stellvertreter', 'label' => 'Stellvertretende Betriebsratsvorsitzende', 'shortLabel' => 'BR-Stv.'],
             'privacy_officer' => ['groupId' => 'Datenschutzbeauftragte', 'label' => 'Datenschutzbeauftragte', 'shortLabel' => 'DSB'],
