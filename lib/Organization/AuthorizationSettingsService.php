@@ -27,10 +27,19 @@ final class AuthorizationSettingsService {
     public function vacationPeerApproval(): array { return $this->roleValues('vacationPeerApproval'); }
 
     /** @return array<string,bool> */
-    public function planerTeamAccess(): array { return $this->roleValues('planerTeamAccess'); }
+    public function planerTeamRead(): array { return $this->roleValues('planerTeamRead'); }
+
+    /** @return array<string,bool> */
+    public function planerTeamManageOwn(): array { return $this->roleValues('planerTeamManageOwn'); }
+
+    /** @return array<string,bool> */
+    public function planerTeamManageTeam(): array { return $this->roleValues('planerTeamManageTeam'); }
 
     /** @return array<string,bool> */
     public function suiteMenuVisibility(): array { return $this->roleValues('suiteMenuVisibility'); }
+
+    /** @return array<string,bool> */
+    public function suitePreviewVisibility(): array { return $this->roleValues('suitePreviewVisibility'); }
 
     public function isValid(): bool { return $this->data() !== null; }
 
@@ -53,13 +62,28 @@ final class AuthorizationSettingsService {
     }
 
     /** @return array<string,bool> */
-    public function savePlanerTeamAccess(array $values): array {
-        return $this->saveRoleValues('planerTeamAccess', $values);
+    public function savePlanerTeamRead(array $values): array {
+        return $this->saveRoleValues('planerTeamRead', $values);
+    }
+
+    /** @return array<string,bool> */
+    public function savePlanerTeamManageOwn(array $values): array {
+        return $this->saveRoleValues('planerTeamManageOwn', $values);
+    }
+
+    /** @return array<string,bool> */
+    public function savePlanerTeamManageTeam(array $values): array {
+        return $this->saveRoleValues('planerTeamManageTeam', $values);
     }
 
     /** @return array<string,bool> */
     public function saveSuiteMenuVisibility(array $values): array {
         return $this->saveRoleValues('suiteMenuVisibility', $values);
+    }
+
+    /** @return array<string,bool> */
+    public function saveSuitePreviewVisibility(array $values): array {
+        return $this->saveRoleValues('suitePreviewVisibility', $values);
     }
 
     /** @return array<string,bool> */
@@ -130,7 +154,7 @@ final class AuthorizationSettingsService {
         if (array_key_exists('version', $data) && $data['version'] !== 1) {
             return false;
         }
-        foreach (['calendarPeerEditing', 'vacationPeerEditing', 'vacationPeerApproval', 'planerTeamAccess', 'suiteMenuVisibility'] as $key) {
+        foreach (['calendarPeerEditing', 'vacationPeerEditing', 'vacationPeerApproval', 'planerTeamRead', 'planerTeamManageOwn', 'planerTeamManageTeam', 'suiteMenuVisibility', 'suitePreviewVisibility'] as $key) {
             if (!array_key_exists($key, $data)) {
                 continue;
             }

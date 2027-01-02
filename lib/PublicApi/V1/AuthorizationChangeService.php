@@ -24,8 +24,11 @@ final class AuthorizationChangeService {
         OrganizationAuthorizationService::SCOPE_CALENDAR_EDIT => 'calendarPeerEditing',
         OrganizationAuthorizationService::SCOPE_VACATION_EDIT => 'vacationPeerEditing',
         OrganizationAuthorizationService::SCOPE_VACATION_APPROVE => 'vacationPeerApproval',
-        OrganizationAuthorizationService::SCOPE_PLANER_TEAM => 'planerTeamAccess',
+        OrganizationAuthorizationService::SCOPE_PLANER_TEAM_READ => 'planerTeamRead',
+        OrganizationAuthorizationService::SCOPE_PLANER_TEAM_MANAGE_OWN => 'planerTeamManageOwn',
+        OrganizationAuthorizationService::SCOPE_PLANER_TEAM_MANAGE_TEAM => 'planerTeamManageTeam',
         OrganizationAuthorizationService::SCOPE_SUITE_MENU => 'suiteMenuVisibility',
+        OrganizationAuthorizationService::SCOPE_SUITE_PREVIEW => 'suitePreviewVisibility',
     ];
 
     public function __construct(
@@ -96,8 +99,11 @@ final class AuthorizationChangeService {
             'calendarPeerEditing' => $this->settings->saveCalendarPeerEditing($values),
             'vacationPeerEditing' => $this->settings->saveVacationPeerEditing($values),
             'vacationPeerApproval' => $this->settings->saveVacationPeerApproval($values),
-            'planerTeamAccess' => $this->settings->savePlanerTeamAccess($values),
+            'planerTeamRead' => $this->settings->savePlanerTeamRead($values),
+            'planerTeamManageOwn' => $this->settings->savePlanerTeamManageOwn($values),
+            'planerTeamManageTeam' => $this->settings->savePlanerTeamManageTeam($values),
             'suiteMenuVisibility' => $this->settings->saveSuiteMenuVisibility($values),
+            'suitePreviewVisibility' => $this->settings->saveSuitePreviewVisibility($values),
             default => throw new InvalidArgumentException($this->t('Unbekannter Autorisierungsumfang der Organisation.')),
         };
     }

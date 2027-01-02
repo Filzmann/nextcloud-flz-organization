@@ -24,8 +24,11 @@ $service = new AuthorizationChangeService($settings, $authorizations, $groups);
 $reader = new OrganizationAuthorizationService($settings, $authorizations);
 
 // --- Stabile öffentliche Scope-Schlüssel (V1-Vertrag) ---
-assertSame('planer.team', OrganizationAuthorizationService::SCOPE_PLANER_TEAM, 'Scope key planer.team must stay stable within V1.');
+assertSame('planer.team.read', OrganizationAuthorizationService::SCOPE_PLANER_TEAM_READ, 'Scope key planer.team.read must stay stable within V1.');
+assertSame('planer.team.manage-own', OrganizationAuthorizationService::SCOPE_PLANER_TEAM_MANAGE_OWN, 'Scope key planer.team.manage-own must stay stable within V1.');
+assertSame('planer.team.manage-team', OrganizationAuthorizationService::SCOPE_PLANER_TEAM_MANAGE_TEAM, 'Scope key planer.team.manage-team must stay stable within V1.');
 assertSame('suite.menu', OrganizationAuthorizationService::SCOPE_SUITE_MENU, 'Scope key suite.menu must stay stable within V1.');
+assertSame('suite.preview', OrganizationAuthorizationService::SCOPE_SUITE_PREVIEW, 'Scope key suite.preview must stay stable within V1.');
 
 // --- Unbekannter Scope wird abgelehnt ---
 assertThrows(
@@ -71,17 +74,20 @@ assertSame(json_encode([$office]), $revoked['before'], 'Revoke before state must
 assertSame('[]', $revoked['after'], 'Revoke after state must be empty JSON.');
 assertSame([], $reader->peerGroups(OrganizationAuthorizationService::SCOPE_VACATION_APPROVE), 'Read model must reflect the revoke.');
 
-// Neue Scopes schreiben in eigene kanonische Keys.
-$planer = $service->grantPeerGroup(OrganizationAuthorizationService::SCOPE_PLANER_TEAM, $office);
-assertSame([$office], $reader->peerGroups(OrganizationAuthorizationService::SCOPE_PLANER_TEAM), 'planer.team must read from its own canonical key.');
-assertSame([$office], array_keys(array_filter($authorizations->planerTeamAccess())), 'planerTeamAccess must hold the granted role.');
+// Neue Scopes schreiben in eigene kanonische Keys und bleiben unabhängig.
+$service->grantPeerGroup(OrganizationAuthorizationService::SCOPE_PLANER_TEAM_READ, $office);
+assertSame([$office], $reader->peerGroups(OrganizationAuthorizationService::SCOPE_PLANER_TEAM_READ), 'planer.team.read must read from its own canonical key.');
+assertSame([$office], array_keys(array_filter($authorizations->planerTeamRead())), 'planerTeamRead must hold the granted role.');
+assertSame([], $reader->peerGroups(OrganizationAuthorizationService::SCOPE_PLANER_TEAM_MANAGE_OWN), 'planer.team.manage-own must stay independent.');
+assertSame([], $reader->peerGroups(OrganizationAuthorizationService::SCOPE_PLANER_TEAM_MANAGE_TEAM), 'planer.team.manage-team must stay independent.');
 assertSame([], $reader->peerGroups(OrganizationAuthorizationService::SCOPE_SUITE_MENU), 'suite.menu must stay independent.');
+assertSame([], $reader->peerGroups(OrganizationAuthorizationService::SCOPE_SUITE_PREVIEW), 'suite.preview must stay independent.');
 
 // Gruppe ohne peer-fähige Rolle wird abgelehnt (Identity-Gruppe ohne peerEnabled).
 $brMembers = $definition->identityGroups()['works_council_member']['groupId'] ?? 'BR-Members';
 $groups->groups[$brMembers] = new \OCA\FlzOrganization\Tests\FakeGroup($brMembers);
 assertThrows(
-    static fn(): array => $service->grantPeerGroup(OrganizationAuthorizationService::SCOPE_SUITE_MENU, $brMembers),
+    static fn(): array => $service->grantPeerGroup(OrganizationAuthorizationService::SCOPE_SUITE_PREVIEW, $brMembers),
     InvalidArgumentException::class,
     'A group that is not a peer-enabled role must be rejected.',
 );
