@@ -26,7 +26,16 @@ final class AuthorizationSettingsService {
     /** @return array<string,bool> */
     public function vacationPeerApproval(): array { return $this->roleValues('vacationPeerApproval'); }
 
+    /** @return array<string,bool> */
+    public function planerTeamAccess(): array { return $this->roleValues('planerTeamAccess'); }
+
+    /** @return array<string,bool> */
+    public function suiteMenuVisibility(): array { return $this->roleValues('suiteMenuVisibility'); }
+
     public function isValid(): bool { return $this->data() !== null; }
+
+    /** @return array<string,bool> groupId => bool, Schreib-Puffer für saveRoleValues */
+    public function roleValuesForWrite(string $key): array { return $this->roleValues($key); }
 
     /** @return array<string,bool> */
     public function saveCalendarPeerEditing(array $values): array {
@@ -41,6 +50,16 @@ final class AuthorizationSettingsService {
     /** @return array<string,bool> */
     public function saveVacationPeerApproval(array $values): array {
         return $this->saveRoleValues('vacationPeerApproval', $values);
+    }
+
+    /** @return array<string,bool> */
+    public function savePlanerTeamAccess(array $values): array {
+        return $this->saveRoleValues('planerTeamAccess', $values);
+    }
+
+    /** @return array<string,bool> */
+    public function saveSuiteMenuVisibility(array $values): array {
+        return $this->saveRoleValues('suiteMenuVisibility', $values);
     }
 
     /** @return array<string,bool> */
@@ -111,7 +130,7 @@ final class AuthorizationSettingsService {
         if (array_key_exists('version', $data) && $data['version'] !== 1) {
             return false;
         }
-        foreach (['calendarPeerEditing', 'vacationPeerEditing', 'vacationPeerApproval'] as $key) {
+        foreach (['calendarPeerEditing', 'vacationPeerEditing', 'vacationPeerApproval', 'planerTeamAccess', 'suiteMenuVisibility'] as $key) {
             if (!array_key_exists($key, $data)) {
                 continue;
             }

@@ -15,6 +15,8 @@ final class OrganizationAuthorizationService {
     public const SCOPE_CALENDAR_EDIT = 'calendar.edit';
     public const SCOPE_VACATION_EDIT = 'vacation.edit';
     public const SCOPE_VACATION_APPROVE = 'vacation.approve';
+    public const SCOPE_PLANER_TEAM = 'planer.team';
+    public const SCOPE_SUITE_MENU = 'suite.menu';
 
     public function __construct(
         private OrganizationSettingsService $organization,
@@ -48,6 +50,8 @@ final class OrganizationAuthorizationService {
             self::SCOPE_CALENDAR_EDIT => $this->settings->calendarPeerEditing(),
             self::SCOPE_VACATION_EDIT => $this->settings->vacationPeerEditing(),
             self::SCOPE_VACATION_APPROVE => $this->settings->vacationPeerApproval(),
+            self::SCOPE_PLANER_TEAM => $this->settings->planerTeamAccess(),
+            self::SCOPE_SUITE_MENU => $this->settings->suiteMenuVisibility(),
             default => throw new InvalidArgumentException('Unbekannter Autorisierungsumfang der Organisation.'),
         }));
     }
