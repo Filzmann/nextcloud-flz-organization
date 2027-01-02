@@ -77,6 +77,7 @@ $expected = [
     'AbsenceEmployeeDiscoveryEvent',
     'AbsenceInterval',
     'AbsenceQueryEvent',
+    'AuthorizationChangeService',
     'CalendarContextProvider',
     'CalendarContextSnapshot',
     'Contract',

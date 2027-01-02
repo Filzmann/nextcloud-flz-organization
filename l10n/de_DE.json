@@ -154,7 +154,10 @@
         "Besetzung (Leitungsebene)": "",
         "Mehrfachbesetzung:": "",
         "Diese Person hat mehrere Rollen bzw. Bereiche": "",
-        "Aktuell keine Person in der Gruppe": ""
+        "Aktuell keine Person in der Gruppe": "",
+        "Die Gruppe existiert nicht in Nextcloud.": "Die Gruppe existiert nicht in Nextcloud.",
+        "Die Organisation ist nicht gültig konfiguriert; Änderungen sind gesperrt.": "Die Organisation ist nicht gültig konfiguriert; Änderungen sind gesperrt.",
+        "Die Gruppe ist keiner peer-fähigen Rolle des Organigramms zugeordnet.": "Die Gruppe ist keiner peer-fähigen Rolle des Organigramms zugeordnet."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);"
 }
